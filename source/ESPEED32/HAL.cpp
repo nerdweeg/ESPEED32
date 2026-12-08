@@ -253,12 +253,20 @@ bool HAL_TriggerSensorSupportsTypeOverride() {
 #endif
 }
 
-bool HAL_TriggerSensorHasFault() {
+/**
+ * @brief True while the trigger sensor delivers live readings. Task2 treats the
+ *        trigger as released whenever this is false, instead of holding the last angle.
+ */
+bool HAL_TriggerSensorReady() {
 #if defined(TLE493D_MAG)
-  return TLE493D_HasSustainedFault();
+  return !TLE493D_HasSustainedFault();
 #else
-  return false;
+  return true;
 #endif
+}
+
+bool HAL_TriggerSensorHasFault() {
+  return !HAL_TriggerSensorReady();
 }
 
 uint16_t HAL_GetTriggerSensorTypeOverride() {
