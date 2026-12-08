@@ -132,6 +132,7 @@ int16_t HAL_ReadTriggerRaw() {
         if (y >= 2048) y -= 4096;
 
         retVal = (uint16_t)TLE493D_ComputeAngle10(x, y);
+        TLE493D_NoteFrameCounter(data[6]);
       }
     } else if (g_tleVariant == TLE493DVariant::P3B6) {
       uint8_t data[4];

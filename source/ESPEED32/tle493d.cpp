@@ -43,6 +43,20 @@ static volatile bool g_tleSustainedFault = false;  /* Set by Task2 reads, cleare
  * reset (supply dip, ESD) or a hung bus used to need a restart. The recovery
  * task re-initialises both outside Task2, and retries while no sensor is found. */
 static constexpr uint32_t TLE493D_RETRY_INTERVAL_MS = 1000;
+
+/* Frozen-sensor detection (W2B6 only). The FRM bits of the diagnosis register
+ * (0x06, the last byte of the 7-byte frame) count measurements. ~100 ms of
+ * reads without a change means the sensor answers but no longer measures,
+ * e.g. after an internal reset dropped the MOD1 setup. Detection arms only
+ * after the counter has been seen moving, so a mode where it never changes
+ * cannot cause false faults. */
+static constexpr uint8_t TLE493D_W2B6_FRM_MASK = 0x03;
+static constexpr uint16_t TLE493D_STALE_THRESHOLD = 200;
+static constexpr uint8_t TLE493D_FRM_ARM_CHANGES = 8;
+static constexpr uint8_t TLE493D_FRM_UNKNOWN = 0xFF;
+static uint8_t g_tleLastFrm = TLE493D_FRM_UNKNOWN;
+static uint8_t g_tleFrmChanges = 0;
+static uint16_t g_tleStaleReads = 0;
 static constexpr uint32_t TLE493D_RECOVERY_STACK = 4096;
 static SemaphoreHandle_t g_tleMutex = nullptr;  /* Serialises detection between Task1 and recovery */
 static TaskHandle_t g_tleRecoveryTask = nullptr;
@@ -244,6 +258,9 @@ static void TLE493D_ResetRuntimeState() {
   g_tleLastAngle = 0;
   g_tleLastAngleValid = false;
   g_tleConsecutiveFailures = 0;
+  g_tleLastFrm = TLE493D_FRM_UNKNOWN;
+  g_tleFrmChanges = 0;
+  g_tleStaleReads = 0;
   g_tleSustainedFault = false;
 }
 
@@ -459,6 +476,23 @@ void TLE493D_NoteReadOutcome(bool success) {
     g_tleConsecutiveFailures++;
   }
   if (g_tleConsecutiveFailures >= TLE493D_FAULT_THRESHOLD) {
+    TLE493D_EnterFault();
+  }
+}
+
+void TLE493D_NoteFrameCounter(uint8_t diag) {
+  uint8_t frm = diag & TLE493D_W2B6_FRM_MASK;
+  if (frm != g_tleLastFrm) {
+    if (g_tleLastFrm != TLE493D_FRM_UNKNOWN && g_tleFrmChanges < TLE493D_FRM_ARM_CHANGES) {
+      g_tleFrmChanges++;
+    }
+    g_tleLastFrm = frm;
+    g_tleStaleReads = 0;
+    return;
+  }
+
+  if (g_tleFrmChanges < TLE493D_FRM_ARM_CHANGES) return;
+  if (++g_tleStaleReads >= TLE493D_STALE_THRESHOLD) {
     TLE493D_EnterFault();
   }
 }

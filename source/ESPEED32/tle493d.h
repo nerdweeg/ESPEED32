@@ -54,6 +54,9 @@ void TLE493D_Begin();
  * the recovery task owns Wire1 while it is set. */
 void TLE493D_NoteReadOutcome(bool success);
 bool TLE493D_HasSustainedFault();
+/* W2B6 only: pass the diagnosis byte (frame[6]) of every good read. A frame
+ * counter that stops changing is reported as a sustained fault. */
+void TLE493D_NoteFrameCounter(uint8_t diag);
 
 #endif  /* TLE493D_MAG */
 
