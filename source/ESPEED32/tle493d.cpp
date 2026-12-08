@@ -8,6 +8,7 @@
 #include "slot_ESC.h"
 #include <math.h>
 #include <Preferences.h>
+#include "fault_log.h"
 
 #define TLE493D_W2B6_A0_ADDR 0x35
 #define TLE493D_W2B6_A3_ADDR 0x44
@@ -60,6 +61,7 @@ static uint16_t g_tleStaleReads = 0;
 static constexpr uint32_t TLE493D_RECOVERY_STACK = 4096;
 static SemaphoreHandle_t g_tleMutex = nullptr;  /* Serialises detection between Task1 and recovery */
 static TaskHandle_t g_tleRecoveryTask = nullptr;
+static volatile bool g_tleFaultFrozen = false;  /* Cause of the current fault, for the fault log */
 
 static int16_t g_tleXavg = 0;
 static int16_t g_tleYavg = 0;
@@ -441,9 +443,15 @@ static void TLE493D_RecoveryTaskCode(void* pvParameters) {
     /* Task2 does not touch Wire1 while the fault is set or no sensor is active,
      * so the bus can be torn down and rebuilt here. */
     if (g_tleSustainedFault || g_tleVariant == TLE493DVariant::NONE) {
+      /* Only a fault raised by Task2 is a new event; retries while no sensor is found are not */
+      if (g_tleSustainedFault) {
+        faultLogIncrement(g_tleFaultFrozen ? FAULT_LOG_HAL_FROZEN : FAULT_LOG_HAL_READ);
+      }
       Serial.println("[TLE493D] Trigger sensor unavailable, re-initialising");
       TLE493D_ClearBus();
-      (void)TLE493D_ApplyModeLocked(g_tleOverrideMode);
+      if (TLE493D_ApplyModeLocked(g_tleOverrideMode)) {
+        faultLogIncrement(FAULT_LOG_HAL_RECOVERED);
+      }
     }
     xSemaphoreGive(g_tleMutex);
   }
@@ -453,15 +461,18 @@ void TLE493D_Begin() {
   g_tleMutex = xSemaphoreCreateMutex();
   TLE493D_BeginBus();
   g_tleOverrideMode = TLE493D_LoadOverrideMode();
-  (void)TLE493D_ApplyMode(g_tleOverrideMode);
+  if (!TLE493D_ApplyMode(g_tleOverrideMode)) {
+    faultLogIncrement(FAULT_LOG_HAL_READ);  /* Not found at boot */
+  }
   /* Same core and priority as Task1 and WiFiTask; it only runs on a fault */
   xTaskCreatePinnedToCore(TLE493D_RecoveryTaskCode, "TLE493D", TLE493D_RECOVERY_STACK,
                           nullptr, 1, &g_tleRecoveryTask, 0);
 }
 
 /* Called from Task2: flag the fault once and hand the bus to the recovery task */
-static void TLE493D_EnterFault() {
+static void TLE493D_EnterFault(bool frozen) {
   if (g_tleSustainedFault) return;
+  g_tleFaultFrozen = frozen;
   g_tleSustainedFault = true;
   if (g_tleRecoveryTask != nullptr) xTaskNotifyGive(g_tleRecoveryTask);
 }
@@ -476,7 +487,7 @@ void TLE493D_NoteReadOutcome(bool success) {
     g_tleConsecutiveFailures++;
   }
   if (g_tleConsecutiveFailures >= TLE493D_FAULT_THRESHOLD) {
-    TLE493D_EnterFault();
+    TLE493D_EnterFault(false);
   }
 }
 
@@ -493,7 +504,7 @@ void TLE493D_NoteFrameCounter(uint8_t diag) {
 
   if (g_tleFrmChanges < TLE493D_FRM_ARM_CHANGES) return;
   if (++g_tleStaleReads >= TLE493D_STALE_THRESHOLD) {
-    TLE493D_EnterFault();
+    TLE493D_EnterFault(true);
   }
 }
 

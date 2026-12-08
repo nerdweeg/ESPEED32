@@ -3,6 +3,7 @@
 /*********************************************************************************************************************/
 #include "HAL.h"
 #include "slot_ESC.h"
+#include "fault_log.h"
 #include "tle493d.h"
 #include <math.h>
 #include <esp_system.h>
@@ -67,6 +68,8 @@ void HAL_InitHW() {
   /* Configure ADC for current sensing on GPIO25 */
   analogSetAttenuation(ADC_11db);  /* Set ADC range to 0-3.3V */
   pinMode(HB_AN_PIN, INPUT);       /* Explicitly set pin as input */
+
+  faultLogBegin();  /* Before sensor init, which may record a fault */
 
 #ifdef TLE493D_MAG
   /* Initialize I2C, detect the TLE493D sensor and start its runtime recovery */
