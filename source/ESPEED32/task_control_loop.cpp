@@ -11,6 +11,7 @@
 void Task2code(void *pvParameters) {
   static unsigned long prevCallTime_uS = 0;
   static unsigned long currTrigger_raw = 0, prevTrigger_raw = 0;
+  static bool prevTriggerReady = false;
 
   HalfBridge_Enable();
 
@@ -25,12 +26,19 @@ void Task2code(void *pvParameters) {
       /* Read and filter trigger input */
       prevTrigger_raw = currTrigger_raw;
       currTrigger_raw = HAL_ReadTriggerRaw();
+      /* Checked after the read, so a fault flagged by this read already counts */
+      bool triggerReady = HAL_TriggerSensorReady();
+      /* Do not average across a sensor fault: the first good sample after it stands alone */
+      if (!triggerReady || !prevTriggerReady) prevTrigger_raw = currTrigger_raw;
+      prevTriggerReady = triggerReady;
       g_escVar.trigger_raw = (prevTrigger_raw + currTrigger_raw) / 2;  /* Simple moving average filter */
       
       /* Normalize and apply deadband */
       g_escVar.trigger_norm = normalizeAndClamp(g_escVar.trigger_raw, g_storedVar.minTrigger_raw, 
                                                 g_storedVar.maxTrigger_raw, THROTTLE_NORMALIZED, THROTTLE_REV);
       g_escVar.trigger_norm = addDeadBand(g_escVar.trigger_norm, 0, THROTTLE_NORMALIZED, THROTTLE_DEADBAND_NORM);
+      /* No throttle from a faulted sensor: treat the trigger as released */
+      if (!triggerReady) g_escVar.trigger_norm = 0;
       updateExtPotRuntimeValues();
       
       /* Lap detection requires motor-load sensing.

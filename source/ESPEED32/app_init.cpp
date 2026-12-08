@@ -297,7 +297,7 @@ void initSettingsMenuItems() {
   g_settingsMenu.item[i].minValue = 0;
   g_settingsMenu.item[i].callback = ITEM_NO_CALLBACK;
 
-  snprintf(g_settingsMenu.item[++i].name, sizeof(g_settingsMenu.item[0].name), "%s", getSettingsMenuName(lang, 6));  /* LOGGING */
+  snprintf(g_settingsMenu.item[++i].name, sizeof(g_settingsMenu.item[0].name), "%s", getSettingsMenuName(lang, 6));  /* TELEMETRY */
   g_settingsMenu.item[i].value = ITEM_NO_VALUE;
   g_settingsMenu.item[i].type = VALUE_TYPE_STRING;
   snprintf(g_settingsMenu.item[i].unit, sizeof(g_settingsMenu.item[i].unit), "");

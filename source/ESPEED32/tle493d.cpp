@@ -8,6 +8,7 @@
 #include "slot_ESC.h"
 #include <math.h>
 #include <Preferences.h>
+#include "fault_log.h"
 
 #define TLE493D_W2B6_A0_ADDR 0x35
 #define TLE493D_W2B6_A3_ADDR 0x44
@@ -26,7 +27,7 @@ static constexpr uint8_t TLE493D_INIT_RETRIES = 6;
 static constexpr uint16_t TLE493D_INIT_RETRY_DELAY_MS = 2;
 static constexpr int32_t TLE493D_MIN_VECTOR_SQ = 16;
 
-TLE493DVariant g_tleVariant = TLE493DVariant::NONE;
+volatile TLE493DVariant g_tleVariant = TLE493DVariant::NONE;
 uint8_t g_tleAddress = TLE493D_W2B6_A3_ADDR;
 uint8_t g_tleOverrideMode = TRIGGER_SENSOR_TYPE_AUTO;
 int16_t g_tleLastAngle = 0;
@@ -37,7 +38,30 @@ bool g_tleLastAngleValid = false;
  * fault worth surfacing to the user. */
 static constexpr uint16_t TLE493D_FAULT_THRESHOLD = 400;
 static uint16_t g_tleConsecutiveFailures = 0;
-static volatile bool g_tleSustainedFault = false;  /* Set by Task2 reads, polled by Task1 */
+static volatile bool g_tleSustainedFault = false;  /* Set by Task2 reads, cleared by a re-init */
+
+/* Runtime recovery. The sensor and bus are only configured at boot, so a sensor
+ * reset (supply dip, ESD) or a hung bus used to need a restart. The recovery
+ * task re-initialises both outside Task2, and retries while no sensor is found. */
+static constexpr uint32_t TLE493D_RETRY_INTERVAL_MS = 1000;
+
+/* Frozen-sensor detection (W2B6 only). The FRM bits of the diagnosis register
+ * (0x06, the last byte of the 7-byte frame) count measurements. ~100 ms of
+ * reads without a change means the sensor answers but no longer measures,
+ * e.g. after an internal reset dropped the MOD1 setup. Detection arms only
+ * after the counter has been seen moving, so a mode where it never changes
+ * cannot cause false faults. */
+static constexpr uint8_t TLE493D_W2B6_FRM_MASK = 0x03;
+static constexpr uint16_t TLE493D_STALE_THRESHOLD = 200;
+static constexpr uint8_t TLE493D_FRM_ARM_CHANGES = 8;
+static constexpr uint8_t TLE493D_FRM_UNKNOWN = 0xFF;
+static uint8_t g_tleLastFrm = TLE493D_FRM_UNKNOWN;
+static uint8_t g_tleFrmChanges = 0;
+static uint16_t g_tleStaleReads = 0;
+static constexpr uint32_t TLE493D_RECOVERY_STACK = 4096;
+static SemaphoreHandle_t g_tleMutex = nullptr;  /* Serialises detection between Task1 and recovery */
+static TaskHandle_t g_tleRecoveryTask = nullptr;
+static volatile bool g_tleFaultFrozen = false;  /* Cause of the current fault, for the fault log */
 
 static int16_t g_tleXavg = 0;
 static int16_t g_tleYavg = 0;
@@ -236,6 +260,9 @@ static void TLE493D_ResetRuntimeState() {
   g_tleLastAngle = 0;
   g_tleLastAngleValid = false;
   g_tleConsecutiveFailures = 0;
+  g_tleLastFrm = TLE493D_FRM_UNKNOWN;
+  g_tleFrmChanges = 0;
+  g_tleStaleReads = 0;
   g_tleSustainedFault = false;
 }
 
@@ -322,7 +349,7 @@ static bool TLE493D_DetectForced(uint8_t overrideMode, TLE493DVariant* detectedV
   return false;
 }
 
-bool TLE493D_ApplyMode(uint8_t overrideMode) {
+static bool TLE493D_ApplyModeLocked(uint8_t overrideMode) {
   TLE493D_ResetRuntimeState();
 
   TLE493DVariant detectedVariant = TLE493DVariant::NONE;
@@ -363,10 +390,96 @@ bool TLE493D_ApplyMode(uint8_t overrideMode) {
   return tleReady;
 }
 
+bool TLE493D_ApplyMode(uint8_t overrideMode) {
+  if (g_tleMutex != nullptr) xSemaphoreTake(g_tleMutex, portMAX_DELAY);
+  bool ok = TLE493D_ApplyModeLocked(overrideMode);
+  if (g_tleMutex != nullptr) xSemaphoreGive(g_tleMutex);
+  return ok;
+}
+
+static void TLE493D_BeginBus() {
+  Wire1.begin(SDA0_PIN, SCL0_PIN, TLE493D_I2C_CLOCK_HZ);
+  Wire1.setTimeOut(TLE493D_I2C_TIMEOUT_MS);
+  delay(TLE493D_I2C_STABILIZE_MS);  /* Wait for I2C stabilization */
+}
+
+/* Standard I2C bus clear: a slave stuck mid-byte holds SDA low until it has
+ * clocked out the rest of it. Up to 9 SCL pulses release it, then a STOP
+ * condition resets every slave's bus state machine. */
+static void TLE493D_ClearBus() {
+  Wire1.end();
+  digitalWrite(SCL0_PIN, HIGH);
+  digitalWrite(SDA0_PIN, HIGH);
+  pinMode(SCL0_PIN, OUTPUT_OPEN_DRAIN | PULLUP);
+  pinMode(SDA0_PIN, INPUT_PULLUP);
+  delayMicroseconds(5);
+  for (uint8_t i = 0; i < 9 && digitalRead(SDA0_PIN) == LOW; ++i) {
+    digitalWrite(SCL0_PIN, LOW);
+    delayMicroseconds(5);
+    digitalWrite(SCL0_PIN, HIGH);
+    delayMicroseconds(5);
+  }
+  /* STOP: SDA rises while SCL is high */
+  digitalWrite(SCL0_PIN, LOW);
+  pinMode(SDA0_PIN, OUTPUT_OPEN_DRAIN | PULLUP);
+  digitalWrite(SDA0_PIN, LOW);
+  delayMicroseconds(5);
+  digitalWrite(SCL0_PIN, HIGH);
+  delayMicroseconds(5);
+  digitalWrite(SDA0_PIN, HIGH);
+  delayMicroseconds(5);
+  TLE493D_BeginBus();
+}
+
+static void TLE493D_RecoveryTaskCode(void* pvParameters) {
+  (void)pvParameters;
+  for (;;) {
+    /* Woken by Task2 on a sustained fault; polls while no sensor is detected */
+    TickType_t wait = (g_tleVariant == TLE493DVariant::NONE)
+      ? pdMS_TO_TICKS(TLE493D_RETRY_INTERVAL_MS) : portMAX_DELAY;
+    ulTaskNotifyTake(pdTRUE, wait);
+
+    xSemaphoreTake(g_tleMutex, portMAX_DELAY);
+    /* Task2 does not touch Wire1 while the fault is set or no sensor is active,
+     * so the bus can be torn down and rebuilt here. */
+    if (g_tleSustainedFault || g_tleVariant == TLE493DVariant::NONE) {
+      /* Only a fault raised by Task2 is a new event; retries while no sensor is found are not */
+      if (g_tleSustainedFault) {
+        faultLogIncrement(g_tleFaultFrozen ? FAULT_LOG_HAL_FROZEN : FAULT_LOG_HAL_READ);
+      }
+      Serial.println("[TLE493D] Trigger sensor unavailable, re-initialising");
+      TLE493D_ClearBus();
+      if (TLE493D_ApplyModeLocked(g_tleOverrideMode)) {
+        faultLogIncrement(FAULT_LOG_HAL_RECOVERED);
+      }
+    }
+    xSemaphoreGive(g_tleMutex);
+  }
+}
+
+void TLE493D_Begin() {
+  g_tleMutex = xSemaphoreCreateMutex();
+  TLE493D_BeginBus();
+  g_tleOverrideMode = TLE493D_LoadOverrideMode();
+  if (!TLE493D_ApplyMode(g_tleOverrideMode)) {
+    faultLogIncrement(FAULT_LOG_HAL_READ);  /* Not found at boot */
+  }
+  /* Same core and priority as Task1 and WiFiTask; it only runs on a fault */
+  xTaskCreatePinnedToCore(TLE493D_RecoveryTaskCode, "TLE493D", TLE493D_RECOVERY_STACK,
+                          nullptr, 1, &g_tleRecoveryTask, 0);
+}
+
+/* Called from Task2: flag the fault once and hand the bus to the recovery task */
+static void TLE493D_EnterFault(bool frozen) {
+  if (g_tleSustainedFault) return;
+  g_tleFaultFrozen = frozen;
+  g_tleSustainedFault = true;
+  if (g_tleRecoveryTask != nullptr) xTaskNotifyGive(g_tleRecoveryTask);
+}
+
 void TLE493D_NoteReadOutcome(bool success) {
   if (success) {
     g_tleConsecutiveFailures = 0;
-    g_tleSustainedFault = false;
     return;
   }
 
@@ -374,7 +487,24 @@ void TLE493D_NoteReadOutcome(bool success) {
     g_tleConsecutiveFailures++;
   }
   if (g_tleConsecutiveFailures >= TLE493D_FAULT_THRESHOLD) {
-    g_tleSustainedFault = true;
+    TLE493D_EnterFault(false);
+  }
+}
+
+void TLE493D_NoteFrameCounter(uint8_t diag) {
+  uint8_t frm = diag & TLE493D_W2B6_FRM_MASK;
+  if (frm != g_tleLastFrm) {
+    if (g_tleLastFrm != TLE493D_FRM_UNKNOWN && g_tleFrmChanges < TLE493D_FRM_ARM_CHANGES) {
+      g_tleFrmChanges++;
+    }
+    g_tleLastFrm = frm;
+    g_tleStaleReads = 0;
+    return;
+  }
+
+  if (g_tleFrmChanges < TLE493D_FRM_ARM_CHANGES) return;
+  if (++g_tleStaleReads >= TLE493D_STALE_THRESHOLD) {
+    TLE493D_EnterFault(true);
   }
 }
 

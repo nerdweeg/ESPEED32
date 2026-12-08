@@ -452,7 +452,7 @@ details.doc-fold>:not(summary){margin-top:8px}
       <li><code>HARDWARE</code>: direccion del encoder, overrides de pot externos, info/override del sensor trigger y self-test.</li>
       <li><code>STATS</code>: muestra u oculta la entrada STATS en el menu principal. Default OFF.</li>
       <li><code>WIFI</code>: WiFi en segundo plano, pagina de info, codigo QR y auto-off de WiFi.</li>
-      <li><code>LOGGING</code>: registro local de telemetria con start/stop y auto-off propio (default 30 min).</li>
+      <li><code>TELEMETRIA</code>: registro local de telemetria con start/stop y auto-off propio (default 30 min).</li>
       <li><code>BLOQUEO</code>: configura el bloqueo — activa BLOQUEO en el menu principal (predeterminado OFF), ajusta la duracion del atajo del boton de freno (OFF o 1–10 s, predeterminado 5 s) y elige si se muestra el popup de confirmacion <code>LOCKED</code>/<code>UNLOCKED</code>.</li>
     </ul>
     <h3>Submenu HARDWARE</h3>
@@ -462,6 +462,17 @@ details.doc-fold>:not(summary){margin-top:8px}
       <li><code>TRIGGER</code>: muestra la familia del sensor trigger y el tipo activo. En builds <code>TLE493D</code> tambien puedes cambiar <code>TYPE</code> entre <code>AUTO</code>, <code>W2B6</code>, <code>W2B6_A0</code> y <code>P3B6</code>.</li>
       <li><code>PWM_F MAX</code>: maximo global para <code>PWM_F</code>. Elige 5, 10, 20 o 25 kHz. <code>PWM_F</code> se ajusta luego en pasos de 0.1 kHz hasta ese tope. Si lo bajas, todos los perfiles se limitan a ese tope. Desventaja de un PWM alto (por encima de unos 20 kHz): el driver del motor conmuta mas veces, asi que aumentan las perdidas y se calienta mas. Los flancos de conmutacion ocupan ademas una parte mayor de cada periodo, por lo que la respuesta con muy poco y con mucho gatillo es menos lineal. Usa la frecuencia mas baja que te resulte comoda y vigila la temperatura del driver por encima de 20 kHz.</li>
       <li><code>TEST</code>: ejecuta el self-test de 9 pasos para OLED, botones, trigger y salidas.</li>
+    </ul>
+    <h3>Registro de fallos HAL</h3>
+    <ul>
+      <li><code>SETTINGS -> HARDWARE -> LOG HAL</code> muestra cuantas veces ha fallado el sensor del gatillo desde el ultimo reset de los contadores.</li>
+      <li>La fila superior muestra el sensor activo. Se marca con <code>!</code> mientras el sensor tiene un fallo.</li>
+      <li><code>ERR LECT</code>: el sensor dejo de responder o no se encontro al arrancar.</li>
+      <li><code>CONGELADO</code>: el sensor respondia pero dejo de medir.</li>
+      <li><code>RECUPER.</code>: el controlador recupero el sensor sin reiniciar.</li>
+      <li><code>ARRANQUES</code>: arranques desde el ultimo reset. El controlador no tiene reloj, asi que esta es la referencia de tiempo, por ejemplo 3 errores de lectura en 120 arranques.</li>
+      <li><code>RESET</code> pone los contadores a cero tras una doble confirmacion.</li>
+      <li>Mientras el sensor tiene un fallo, el gatillo se trata como suelto y el coche frena como si lo soltaras. El controlador intenta recuperar el sensor por si mismo.</li>
     </ul>
     <h3>Consumo estimado (electronica del controlador)</h3>
     <table>
@@ -509,7 +520,7 @@ details.doc-fold>:not(summary){margin-top:8px}
     <h2>8. Logging, WiFi/USB backup, restore y OTA</h2>
     <h3>Logging</h3>
     <ol>
-      <li>Entrar en <code>SETTINGS -> LOGGING</code>.</li>
+      <li>Entrar en <code>SETTINGS -> TELEMETRIA</code>.</li>
       <li><code>START NOW</code>/<code>STOP NOW</code>: inicia o detiene de inmediato el registro local de telemetria.</li>
       <li><code>AUTO OFF</code>: ajusta el timeout del logging (1-120 min, default 30 min).</li>
       <li>El logging no necesita WiFi por si mismo. Puedes dejar WiFi apagado y usar USB/WebSerial mas tarde, o activar WiFi aparte para ver la web en vivo.</li>
@@ -641,6 +652,7 @@ details.doc-fold>:not(summary){margin-top:8px}
 |  |  |  `- ATRAS
 |  |  |- PWM_F MAX (5/10/20/25 kHz)
 |  |  |- TEST (Self-Test, 9 steps)
+|  |  |- LOG HAL
 |  |  `- ATRAS
 |  |- STATS (OFF/ON, default OFF)
 |  |- WIFI
@@ -650,7 +662,7 @@ details.doc-fold>:not(summary){margin-top:8px}
 |  |  |- VER QR [solo AP]
 |  |  |- AUTO OFF (1-120 min, default 10)
 |  |  `- BACK
-|  |- LOGGING
+|  |- TELEMETRIA
 |  |  |- START/STOP NOW
 |  |  |- AUTO OFF (1-120 min, default 30)
 |  |  `- BACK

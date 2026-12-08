@@ -3,6 +3,7 @@
 /*********************************************************************************************************************/
 #include "HAL.h"
 #include "slot_ESC.h"
+#include "fault_log.h"
 #include "tle493d.h"
 #include <math.h>
 #include <esp_system.h>
@@ -68,13 +69,11 @@ void HAL_InitHW() {
   analogSetAttenuation(ADC_11db);  /* Set ADC range to 0-3.3V */
   pinMode(HB_AN_PIN, INPUT);       /* Explicitly set pin as input */
 
+  faultLogBegin();  /* Before sensor init, which may record a fault */
+
 #ifdef TLE493D_MAG
-  /* Initialize I2C for TLE493D sensor */
-  Wire1.begin(SDA0_PIN, SCL0_PIN, TLE493D_I2C_CLOCK_HZ);
-  Wire1.setTimeOut(TLE493D_I2C_TIMEOUT_MS);
-  delay(TLE493D_I2C_STABILIZE_MS);  /* Wait for I2C stabilization */
-  g_tleOverrideMode = TLE493D_LoadOverrideMode();
-  TLE493D_ApplyMode(g_tleOverrideMode);
+  /* Initialize I2C, detect the TLE493D sensor and start its runtime recovery */
+  TLE493D_Begin();
 #endif
 
   /* Configure motor control PWM channels */
@@ -120,7 +119,9 @@ int16_t HAL_ReadTriggerRaw() {
     retVal = analogRead(AN_THROT_PIN);
 
   #elif defined(TLE493D_MAG)
-    if (g_tleVariant == TLE493DVariant::W2B6 || g_tleVariant == TLE493DVariant::W2B6_A0) {
+    if (TLE493D_HasSustainedFault()) {
+      retVal = 0;  /* The recovery task owns the bus until the sensor is re-initialised */
+    } else if (g_tleVariant == TLE493DVariant::W2B6 || g_tleVariant == TLE493DVariant::W2B6_A0) {
       uint8_t data[7];
       bool readOk = TLE493D_ReadFrame(g_tleAddress, data, sizeof(data));
       TLE493D_NoteReadOutcome(readOk);
@@ -134,6 +135,7 @@ int16_t HAL_ReadTriggerRaw() {
         if (y >= 2048) y -= 4096;
 
         retVal = (uint16_t)TLE493D_ComputeAngle10(x, y);
+        TLE493D_NoteFrameCounter(data[6]);
       }
     } else if (g_tleVariant == TLE493DVariant::P3B6) {
       uint8_t data[4];
@@ -253,12 +255,20 @@ bool HAL_TriggerSensorSupportsTypeOverride() {
 #endif
 }
 
-bool HAL_TriggerSensorHasFault() {
+/**
+ * @brief True while the trigger sensor delivers live readings. Task2 treats the
+ *        trigger as released whenever this is false, instead of holding the last angle.
+ */
+bool HAL_TriggerSensorReady() {
 #if defined(TLE493D_MAG)
-  return TLE493D_HasSustainedFault();
+  return !TLE493D_HasSustainedFault() && g_tleVariant != TLE493DVariant::NONE;
 #else
-  return false;
+  return true;
 #endif
+}
+
+bool HAL_TriggerSensorHasFault() {
+  return !HAL_TriggerSensorReady();
 }
 
 uint16_t HAL_GetTriggerSensorTypeOverride() {

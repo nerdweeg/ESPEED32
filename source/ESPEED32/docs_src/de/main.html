@@ -301,7 +301,7 @@
       <li><code>HARDWARE</code>: Encoder-Richtung, externe Pot-Overrides, Trigger-Sensor-Info/Override und Selbsttest.</li>
       <li><code>STATS</code>: zeigt oder versteckt den STATS-Eintrag im Hauptmenue. Standard AUS.</li>
       <li><code>WIFI</code>: Hintergrund-WiFi, Infoseite, QR-Code und WiFi-Auto-Aus.</li>
-      <li><code>LOGGING</code>: lokale Telemetrie-Aufzeichnung mit Start/Stopp und eigenem Auto-Aus (Standard 30 min).</li>
+      <li><code>TELEMETRIE</code>: lokale Telemetrie-Aufzeichnung mit Start/Stopp und eigenem Auto-Aus (Standard 30 min).</li>
       <li><code>SPERRE</code>: Einstellungssperre konfigurieren — SPERRE im Hauptmenue aktivieren (Standard AUS), Dauer des Bremstastenkuerzels festlegen (AUS oder 1–10 s, Standard 5 s) und waehlen, ob das <code>LOCKED</code>/<code>UNLOCKED</code>-Bestaetigungs-Popup gezeigt wird.</li>
     </ul>
     <h3>HARDWARE-Untermenue</h3>
@@ -311,6 +311,17 @@
       <li><code>TRIGGER</code>: zeigt Sensorfamilie und aktiven Typ. In <code>TLE493D</code>-Builds laesst sich <code>TYPE</code> auch zwischen <code>AUTO</code>, <code>W2B6</code>, <code>W2B6_A0</code> und <code>P3B6</code> umschalten.</li>
       <li><code>PWM_F MAX</code>: globales Maximum fuer <code>PWM_F</code>. Waehle 5, 10, 20 oder 25 kHz. <code>PWM_F</code> laesst sich dann in 0.1-kHz-Schritten bis zu dieser Grenze einstellen. Wenn du ihn senkst, werden alle Fahrzeugprofile auf diese Obergrenze begrenzt. Nachteil hoher PWM (ueber ca. 20 kHz): Der Motortreiber schaltet oefter, dadurch steigen die Schaltverluste und der Treiber wird waermer. Die Schaltflanken nehmen ausserdem einen groesseren Teil jeder Periode ein, sodass das Ansprechen bei sehr wenig und sehr viel Gas weniger linear wird. Nimm die niedrigste Frequenz, die sich gut anfuehlt, und pruefe die Treibertemperatur ueber 20 kHz.</li>
       <li><code>TEST</code>: startet den 9-Schritt-Selbsttest fuer OLED, Taster, Trigger und Ausgaenge.</li>
+    </ul>
+    <h3>HAL-Fehlerprotokoll</h3>
+    <ul>
+      <li><code>SETTINGS -> HARDWARE -> HAL LOG</code> zeigt, wie oft der Triggersensor seit dem letzten Zuruecksetzen der Zaehler ausgefallen ist.</li>
+      <li>Die oberste Zeile zeigt den aktiven Sensor. Bei einem Sensorfehler ist er mit <code>!</code> markiert.</li>
+      <li><code>LESEFEHL</code>: der Sensor hat nicht mehr geantwortet oder wurde beim Start nicht gefunden.</li>
+      <li><code>EINGEFR.</code>: der Sensor hat geantwortet, aber nicht mehr gemessen.</li>
+      <li><code>BEHOBEN</code>: der Controller hat den Sensor ohne Neustart wiederhergestellt.</li>
+      <li><code>STARTS</code>: Starts seit dem letzten Zuruecksetzen. Der Controller hat keine Uhr, daher ist dies die Zeitreferenz, zum Beispiel 3 Lesefehler bei 120 Starts.</li>
+      <li><code>RESET</code> setzt die Zaehler nach doppelter Bestaetigung auf null.</li>
+      <li>Solange der Sensor gestoert ist, gilt der Trigger als losgelassen, und das Auto bremst wie beim Loslassen. Der Controller versucht selbst, den Sensor wiederherzustellen.</li>
     </ul>
     <h3>Geschaetzter Stromverbrauch (Controller-Elektronik)</h3>
     <table>
@@ -358,7 +369,7 @@
     <h2>8. Logging, WiFi/USB Backup, Restore und OTA</h2>
     <h3>Logging</h3>
     <ol>
-      <li><code>SETTINGS -> LOGGING</code> oeffnen.</li>
+      <li><code>SETTINGS -> TELEMETRIE</code> oeffnen.</li>
       <li><code>START NOW</code>/<code>STOP NOW</code>: startet oder stoppt lokale Telemetrie-Aufzeichnung sofort.</li>
       <li><code>AUTO OFF</code>: Timeout fuer Logging setzen (1-120 min, Standard 30 min).</li>
       <li>Logging selbst braucht kein WiFi. Du kannst WiFi aus lassen und spaeter USB/WebSerial nutzen, oder WiFi separat fuer Live-Webansicht starten.</li>
@@ -490,6 +501,7 @@
 |  |  |  `- BACK
 |  |  |- PWM_F MAX (5/10/20/25 kHz)
 |  |  |- TEST (Self-Test, 9 steps)
+|  |  |- HAL LOG
 |  |  `- BACK
 |  |- STATS (AUS/EIN, Standard AUS)
 |  |- WIFI
@@ -499,7 +511,7 @@
 |  |  |- QR CODE [nur AP]
 |  |  |- AUTO OFF (1-120 min, default 10)
 |  |  `- BACK
-|  |- LOGGING
+|  |- TELEMETRIE
 |  |  |- START/STOP NOW
 |  |  |- AUTO OFF (1-120 min, default 30)
 |  |  `- BACK

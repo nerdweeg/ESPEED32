@@ -17,7 +17,7 @@
 
 /* Firmware Version */
 #define SW_MAJOR_VERSION 6
-#define SW_MINOR_VERSION 15
+#define SW_MINOR_VERSION 16
 #define SW_PATCH_VERSION 0
 
 /* Stored Variable Version */
@@ -29,7 +29,7 @@
 #define POWER_ITEMS_COUNT    6    /* Number of items in power submenu (SCRSV, SLEEP, D-SLEEP, STARTUP, VIN CAL., BACK) */
 #define DISPLAY_ITEMS_COUNT  10   /* Number of items in display submenu (VIEW, RACE SLOTS, LANG, TERMS, CASE, FSIZE, ADVANCED, STEPS, STATUS, BACK) */
 #define STEPS_ITEMS_COUNT    4    /* Number of items in steps submenu (ANTISPIN, BRAKE STEP, SENSI STEP, BACK) */
-#define HARDWARE_ITEMS_COUNT 6    /* Number of items in hardware submenu (ENC INV, EXT POT, TRIGGER, PWM_F MAX, TEST, BACK) */
+#define HARDWARE_ITEMS_COUNT 7    /* Number of items in hardware submenu (ENC INV, EXT POT, TRIGGER, PWM_F MAX, TEST, HAL LOG, BACK) */
 #define MAIN_MENU_BASE_TUNING_ITEMS 4 /* BRAKE, SENSI, ANTIS, CURVE always stay before optional advanced items */
 #define MAIN_MENU_ADVANCED_ITEMS    3 /* FADE, PWM_F and BRAKE+ are hidden when ADVANCED is OFF */
 #define POWER_SAVE_TIMEOUT_DEFAULT 5    /* [min] Default auto power save delay (0=manual only) */
@@ -576,7 +576,7 @@ typedef void (*FunctionPointer_type)(void);
  * @details Describes a single item in the menu system
  */
 typedef struct {
-  char name[10];                  /* Item name displayed in menu */
+  char name[11];                  /* Item name displayed in menu (10 chars fit the large list font) */
   void *value;                    /* Pointer to value (cast to appropriate type) */
   ItemValueType_enum type;        /* Value type for display formatting */
   uint16_t maxValue;              /* Maximum allowed value */

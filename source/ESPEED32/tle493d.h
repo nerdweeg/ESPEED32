@@ -27,7 +27,7 @@ enum class TLE493DVariant : uint8_t {
   P3B6
 };
 
-extern TLE493DVariant g_tleVariant;
+extern volatile TLE493DVariant g_tleVariant;
 extern uint8_t g_tleAddress;
 extern uint8_t g_tleOverrideMode;
 extern int16_t g_tleLastAngle;
@@ -41,12 +41,22 @@ void TLE493D_SaveOverrideMode(uint16_t mode);
 void TLE493D_ClearStoredConfig(bool clearMode);
 bool TLE493D_ApplyMode(uint8_t overrideMode);
 
+/* Starts the I2C bus, detects the sensor and starts the recovery task.
+ * Call once from HAL init, before Task2 runs. */
+void TLE493D_Begin();
+
 /* Fault tracking: call TLE493D_NoteReadOutcome() after every TLE493D_ReadFrame()
  * attempt. A single failed read is expected occasionally and not a fault; only a
  * long run of consecutive failures (i.e. the sensor has actually stopped
- * responding, not just missed one frame) is reported as a sustained fault. */
+ * responding, not just missed one frame) is reported as a sustained fault.
+ * A sustained fault wakes the recovery task, which frees the I2C bus and
+ * re-initialises the sensor. Reads must be skipped until the fault clears:
+ * the recovery task owns Wire1 while it is set. */
 void TLE493D_NoteReadOutcome(bool success);
 bool TLE493D_HasSustainedFault();
+/* W2B6 only: pass the diagnosis byte (frame[6]) of every good read. A frame
+ * counter that stops changing is reported as a sustained fault. */
+void TLE493D_NoteFrameCounter(uint8_t diag);
 
 #endif  /* TLE493D_MAG */
 

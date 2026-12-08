@@ -290,7 +290,7 @@
       <li><code>HARDWARE</code>: direzione encoder, override dei pot esterni, info/override del sensore trigger e self-test.</li>
       <li><code>STATS</code>: mostra o nasconde la voce STATS nel menu principale. Default OFF.</li>
       <li><code>WIFI</code>: WiFi in background, pagina info, QR code e auto-off del WiFi.</li>
-      <li><code>LOGGING</code>: logging locale della telemetria con start/stop e auto-off dedicato (default 30 min).</li>
+      <li><code>TELEMETRIA</code>: logging locale della telemetria con start/stop e auto-off dedicato (default 30 min).</li>
       <li><code>BLOCCO</code>: configura il blocco impostazioni — abilita BLOCCO nel menu principale (predefinito OFF), imposta la durata della scorciatoia del tasto freno (OFF o 1–10 s, predefinito 5 s) e scegli se mostrare il popup di conferma <code>LOCKED</code>/<code>UNLOCKED</code>.</li>
     </ul>
     <h3>Sottomenu HARDWARE</h3>
@@ -300,6 +300,17 @@
       <li><code>TRIGGER</code>: mostra la famiglia del sensore trigger e il tipo attivo. Nei build <code>TLE493D</code> puoi anche cambiare <code>TYPE</code> tra <code>AUTO</code>, <code>W2B6</code>, <code>W2B6_A0</code> e <code>P3B6</code>.</li>
       <li><code>PWM_F MAX</code>: massimo globale per <code>PWM_F</code>. Scegli 5, 10, 20 o 25 kHz. <code>PWM_F</code> si regola poi a passi di 0.1 kHz fino a quel tetto. Se lo abbassi, tutti i profili auto vengono limitati a quel tetto. Svantaggio di un PWM alto (sopra circa 20 kHz): il driver del motore commuta piu spesso, quindi aumentano le perdite e si scalda di piu. I fronti di commutazione occupano inoltre una parte maggiore di ogni periodo, quindi la risposta con pochissimo e con molto grilletto e meno lineare. Usa la frequenza piu bassa che ti soddisfa e controlla la temperatura del driver sopra 20 kHz.</li>
       <li><code>TEST</code>: avvia il self-test a 9 passi per OLED, pulsanti, trigger e uscite.</li>
+    </ul>
+    <h3>Registro guasti HAL</h3>
+    <ul>
+      <li><code>SETTINGS -> HARDWARE -> LOG HAL</code> mostra quante volte il sensore del grilletto si e guastato dall'ultimo azzeramento dei contatori.</li>
+      <li>La riga in alto mostra il sensore attivo. E marcato con <code>!</code> mentre il sensore e in errore.</li>
+      <li><code>ERR LETT</code>: il sensore ha smesso di rispondere o non e stato trovato all'avvio.</li>
+      <li><code>BLOCCATO</code>: il sensore rispondeva ma ha smesso di misurare.</li>
+      <li><code>RIPRIST.</code>: il controller ha ripristinato il sensore senza riavvio.</li>
+      <li><code>AVVII</code>: avvii dall'ultimo azzeramento. Il controller non ha un orologio, quindi questo e il riferimento temporale, per esempio 3 errori di lettura su 120 avvii.</li>
+      <li><code>RESET</code> azzera i contatori dopo una doppia conferma.</li>
+      <li>Mentre il sensore e in errore, il grilletto e considerato rilasciato e l'auto frena come se lo lasciassi. Il controller prova da solo a ripristinare il sensore.</li>
     </ul>
     <h3>Consumo stimato (elettronica controller)</h3>
     <table>
@@ -349,7 +360,7 @@
     <h2>8. Logging, WiFi/USB backup, restore e OTA</h2>
     <h3>Logging</h3>
     <ol>
-      <li>Apri <code>SETTINGS -> LOGGING</code>.</li>
+      <li>Apri <code>SETTINGS -> TELEMETRIA</code>.</li>
       <li><code>START NOW</code>/<code>STOP NOW</code>: avvia o ferma subito il logging locale della telemetria.</li>
       <li><code>AUTO OFF</code>: imposta il timeout del logging (1-120 min, default 30 min).</li>
       <li>Il logging non richiede WiFi di per se. Puoi lasciare WiFi spento e usare USB/WebSerial dopo, oppure attivare WiFi separatamente per la vista web live.</li>
@@ -481,6 +492,7 @@
 |  |  |  `- INDIETRO
 |  |  |- PWM_F MAX (5/10/20/25 kHz)
 |  |  |- TEST (Self-Test, 9 steps)
+|  |  |- LOG HAL
 |  |  `- INDIETRO
 |  |- STATS (OFF/ON, default OFF)
 |  |- WIFI
@@ -490,7 +502,7 @@
 |  |  |- MOSTRA QR [solo AP]
 |  |  |- AUTO OFF (1-120 min, default 10)
 |  |  `- BACK
-|  |- LOGGING
+|  |- TELEMETRIA
 |  |  |- START/STOP NOW
 |  |  |- AUTO OFF (1-120 min, default 30)
 |  |  `- BACK

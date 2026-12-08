@@ -10,27 +10,28 @@
 #include "power_ui.h"
 #include "ui_render.h"
 #include "menu_input.h"
+#include "settings_fault_log_screen.h"
 
 static const char* HARDWARE_MENU_LABELS[LANG_COUNT][HARDWARE_ITEMS_COUNT] = {
-  {"ENC.INVERT", "EKST.POT.", "TRIGGER", "PWM_F MAX", "TEST", "TILBAKE"},
-  {"ENC.INVERT", "EXT.POT.", "TRIGGER", "PWM_F MAX", "TEST", "BACK"},
-  {"ENC.INVERT", "POT.EXT.", "TRIGGER", "PWM_F MAX", "TEST", "ATRAS"},
-  {"ENC.INVERT", "EXT.POT.", "TRIGGER", "PWM_F MAX", "TEST", "ZURUCK"},
-  {"ENC.INVERT", "POT.EST.", "TRIGGER", "PWM_F MAX", "TEST", "INDIETRO"},
-  {"ENC.INVERT", "EXT.POT.", "TRIGGER", "PWM_F MAX", "TEST", "TERUG"},
-  {"ENC.INVERT", "POT.EXT.", "TRIGGER", "PWM_F MAX", "TESTE", "VOLTAR"},
-  {"ENC.INVERT", "EXT.POT.", "TRIGGER", "PWM_F MAX", "TEST", "TILLBAKA"}
+  {"ENC.INVERT", "EKST.POT.", "TRIGGER", "PWM_F MAX", "TEST", "HAL LOGG", "TILBAKE"},
+  {"ENC.INVERT", "EXT.POT.", "TRIGGER", "PWM_F MAX", "TEST", "HAL LOG", "BACK"},
+  {"ENC.INVERT", "POT.EXT.", "TRIGGER", "PWM_F MAX", "TEST", "LOG HAL", "ATRAS"},
+  {"ENC.INVERT", "EXT.POT.", "TRIGGER", "PWM_F MAX", "TEST", "HAL LOG", "ZURUCK"},
+  {"ENC.INVERT", "POT.EST.", "TRIGGER", "PWM_F MAX", "TEST", "LOG HAL", "INDIETRO"},
+  {"ENC.INVERT", "EXT.POT.", "TRIGGER", "PWM_F MAX", "TEST", "HAL LOG", "TERUG"},
+  {"ENC.INVERT", "POT.EXT.", "TRIGGER", "PWM_F MAX", "TESTE", "LOG HAL", "VOLTAR"},
+  {"ENC.INVERT", "EXT.POT.", "TRIGGER", "PWM_F MAX", "TEST", "HAL LOGG", "TILLBAKA"}
 };
 
 static const char* HARDWARE_MENU_LABELS_PASCAL[LANG_COUNT][HARDWARE_ITEMS_COUNT] = {
-  {"Enc.Invert", "Ekst.Pot.", "Trigger", "Pwm_F Max", "Test", "Tilbake"},
-  {"Enc.Invert", "Ext.Pot.", "Trigger", "Pwm_F Max", "Test", "Back"},
-  {"Enc.Invert", "Pot.Ext.", "Trigger", "Pwm_F Max", "Test", "Atras"},
-  {"Enc.Invert", "Ext.Pot.", "Trigger", "Pwm_F Max", "Test", "Zuruck"},
-  {"Enc.Invert", "Pot.Est.", "Trigger", "Pwm_F Max", "Test", "Indietro"},
-  {"Enc.Invert", "Ext.Pot.", "Trigger", "Pwm_F Max", "Test", "Terug"},
-  {"Enc.Invert", "Pot.Ext.", "Trigger", "Pwm_F Max", "Teste", "Voltar"},
-  {"Enc.Invert", "Ext.Pot.", "Trigger", "Pwm_F Max", "Test", "Tillbaka"}
+  {"Enc.Invert", "Ekst.Pot.", "Trigger", "Pwm_F Max", "Test", "HAL Logg", "Tilbake"},
+  {"Enc.Invert", "Ext.Pot.", "Trigger", "Pwm_F Max", "Test", "HAL Log", "Back"},
+  {"Enc.Invert", "Pot.Ext.", "Trigger", "Pwm_F Max", "Test", "Log HAL", "Atras"},
+  {"Enc.Invert", "Ext.Pot.", "Trigger", "Pwm_F Max", "Test", "HAL Log", "Zuruck"},
+  {"Enc.Invert", "Pot.Est.", "Trigger", "Pwm_F Max", "Test", "Log HAL", "Indietro"},
+  {"Enc.Invert", "Ext.Pot.", "Trigger", "Pwm_F Max", "Test", "HAL Log", "Terug"},
+  {"Enc.Invert", "Pot.Ext.", "Trigger", "Pwm_F Max", "Teste", "Log HAL", "Voltar"},
+  {"Enc.Invert", "Ext.Pot.", "Trigger", "Pwm_F Max", "Test", "HAL Logg", "Tillbaka"}
 };
 
 static const char* SENSOR_MENU_LABELS[LANG_COUNT][4] = {
@@ -292,7 +293,8 @@ void showHardwareSettings() {
   const uint8_t itemTrigger = 2;
   const uint8_t itemPwmMax = 3;
   const uint8_t itemTest = 4;
-  const uint8_t itemBack = 5;
+  const uint8_t itemFaultLog = 5;
+  const uint8_t itemBack = 6;
 
   obdFill(&g_obd, OBD_WHITE, 1);
   g_rotaryEncoder.setAcceleration(MENU_ACCELERATION);
@@ -403,6 +405,11 @@ void showHardwareSettings() {
           needRedraw = true;
         } else if (sel == itemTest) {
           showSelfTest();
+          if (isEscapeToMainRequested()) break;
+          resumeAfterChild();
+          continue;
+        } else if (sel == itemFaultLog) {
+          showHalFaultLogScreen();
           if (isEscapeToMainRequested()) break;
           resumeAfterChild();
           continue;
