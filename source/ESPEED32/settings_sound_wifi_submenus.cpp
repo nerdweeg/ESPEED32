@@ -9,6 +9,7 @@
 #include "power_ui.h"
 #include "ui_render.h"
 #include "menu_input.h"
+#include "settings_fault_log_screen.h"
 
 static void showTelemetryLoggingStartFailed() {
   obdFill(&g_obd, OBD_WHITE, 1);
@@ -440,8 +441,9 @@ void showLoggingSettings() {
 
   const uint8_t ITEM_ACTIVE = 0;
   const uint8_t ITEM_TIMER = 1;
-  const uint8_t ITEM_BACK = 2;
-  const uint8_t NUM_ITEMS = 3;
+  const uint8_t ITEM_HAL = 2;  /* Trigger sensor fault counters */
+  const uint8_t ITEM_BACK = 3;
+  const uint8_t NUM_ITEMS = 4;
   const uint8_t menuFont = FONT_8x8;
   const uint8_t lineH = HEIGHT8x8;
 
@@ -535,6 +537,15 @@ void showLoggingSettings() {
         g_rotaryEncoder.setAcceleration(SEL_ACCELERATION);
         setUiEncoderBoundaries(1, 120, false);
         resetUiEncoder(tmpMinutes);
+      } else if (sel == ITEM_HAL) {
+        showHalFaultLogScreen();
+        if (isEscapeToMainRequested()) break;
+        lastInteraction = millis();
+        screensaverActive = false;
+        g_rotaryEncoder.setAcceleration(MENU_ACCELERATION);
+        setUiEncoderBoundaries(0, NUM_ITEMS - 1, false);
+        resetUiEncoder(ITEM_HAL);
+        obdFill(&g_obd, OBD_WHITE, 1);
       } else if (sel == ITEM_BACK) {
         break;
       }
@@ -577,8 +588,11 @@ void showLoggingSettings() {
       uint8_t mx = OLED_WIDTH - (uint8_t)(strlen(minutesStr) * WIDTH8x8);
       obdWriteString(&g_obd, 0, mx, 1 * lineH, minutesStr, menuFont, (s1 || editing) ? OBD_WHITE : OBD_BLACK, 1);
 
-      bool s2 = (!editing && sel == ITEM_BACK);
-      obdWriteString(&g_obd, 0, 0, 2 * lineH, (char*)getBackLabel(lang), menuFont, s2 ? OBD_WHITE : OBD_BLACK, 1);
+      bool sHal = (!editing && sel == ITEM_HAL);
+      obdWriteString(&g_obd, 0, 0, 2 * lineH, (char*)"HAL", menuFont, sHal ? OBD_WHITE : OBD_BLACK, 1);
+
+      bool s3 = (!editing && sel == ITEM_BACK);
+      obdWriteString(&g_obd, 0, 0, 3 * lineH, (char*)getBackLabel(lang), menuFont, s3 ? OBD_WHITE : OBD_BLACK, 1);
 
       needRedraw = false;
     }
