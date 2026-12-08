@@ -13,25 +13,25 @@
 #include "settings_fault_log_screen.h"
 
 static const char* HARDWARE_MENU_LABELS[LANG_COUNT][HARDWARE_ITEMS_COUNT] = {
-  {"ENC.INVERT", "EKST.POT.", "TRIGGER", "PWM_F MAX", "TEST", "FEILLOGG", "TILBAKE"},
-  {"ENC.INVERT", "EXT.POT.", "TRIGGER", "PWM_F MAX", "TEST", "FAULT LOG", "BACK"},
-  {"ENC.INVERT", "POT.EXT.", "TRIGGER", "PWM_F MAX", "TEST", "FALLOS", "ATRAS"},
-  {"ENC.INVERT", "EXT.POT.", "TRIGGER", "PWM_F MAX", "TEST", "FEHLERLOG", "ZURUCK"},
-  {"ENC.INVERT", "POT.EST.", "TRIGGER", "PWM_F MAX", "TEST", "LOG GUASTI", "INDIETRO"},
-  {"ENC.INVERT", "EXT.POT.", "TRIGGER", "PWM_F MAX", "TEST", "FOUTLOG", "TERUG"},
-  {"ENC.INVERT", "POT.EXT.", "TRIGGER", "PWM_F MAX", "TESTE", "FALHAS", "VOLTAR"},
-  {"ENC.INVERT", "EXT.POT.", "TRIGGER", "PWM_F MAX", "TEST", "FELLOGG", "TILLBAKA"}
+  {"ENC.INVERT", "EKST.POT.", "TRIGGER", "PWM_F MAX", "TEST", "HAL LOGG", "TILBAKE"},
+  {"ENC.INVERT", "EXT.POT.", "TRIGGER", "PWM_F MAX", "TEST", "HAL LOG", "BACK"},
+  {"ENC.INVERT", "POT.EXT.", "TRIGGER", "PWM_F MAX", "TEST", "LOG HAL", "ATRAS"},
+  {"ENC.INVERT", "EXT.POT.", "TRIGGER", "PWM_F MAX", "TEST", "HAL LOG", "ZURUCK"},
+  {"ENC.INVERT", "POT.EST.", "TRIGGER", "PWM_F MAX", "TEST", "LOG HAL", "INDIETRO"},
+  {"ENC.INVERT", "EXT.POT.", "TRIGGER", "PWM_F MAX", "TEST", "HAL LOG", "TERUG"},
+  {"ENC.INVERT", "POT.EXT.", "TRIGGER", "PWM_F MAX", "TESTE", "LOG HAL", "VOLTAR"},
+  {"ENC.INVERT", "EXT.POT.", "TRIGGER", "PWM_F MAX", "TEST", "HAL LOGG", "TILLBAKA"}
 };
 
 static const char* HARDWARE_MENU_LABELS_PASCAL[LANG_COUNT][HARDWARE_ITEMS_COUNT] = {
-  {"Enc.Invert", "Ekst.Pot.", "Trigger", "Pwm_F Max", "Test", "Feillogg", "Tilbake"},
-  {"Enc.Invert", "Ext.Pot.", "Trigger", "Pwm_F Max", "Test", "Fault Log", "Back"},
-  {"Enc.Invert", "Pot.Ext.", "Trigger", "Pwm_F Max", "Test", "Fallos", "Atras"},
-  {"Enc.Invert", "Ext.Pot.", "Trigger", "Pwm_F Max", "Test", "Fehlerlog", "Zuruck"},
-  {"Enc.Invert", "Pot.Est.", "Trigger", "Pwm_F Max", "Test", "Log Guasti", "Indietro"},
-  {"Enc.Invert", "Ext.Pot.", "Trigger", "Pwm_F Max", "Test", "Foutlog", "Terug"},
-  {"Enc.Invert", "Pot.Ext.", "Trigger", "Pwm_F Max", "Teste", "Falhas", "Voltar"},
-  {"Enc.Invert", "Ext.Pot.", "Trigger", "Pwm_F Max", "Test", "Fellogg", "Tillbaka"}
+  {"Enc.Invert", "Ekst.Pot.", "Trigger", "Pwm_F Max", "Test", "HAL Logg", "Tilbake"},
+  {"Enc.Invert", "Ext.Pot.", "Trigger", "Pwm_F Max", "Test", "HAL Log", "Back"},
+  {"Enc.Invert", "Pot.Ext.", "Trigger", "Pwm_F Max", "Test", "Log HAL", "Atras"},
+  {"Enc.Invert", "Ext.Pot.", "Trigger", "Pwm_F Max", "Test", "HAL Log", "Zuruck"},
+  {"Enc.Invert", "Pot.Est.", "Trigger", "Pwm_F Max", "Test", "Log HAL", "Indietro"},
+  {"Enc.Invert", "Ext.Pot.", "Trigger", "Pwm_F Max", "Test", "HAL Log", "Terug"},
+  {"Enc.Invert", "Pot.Ext.", "Trigger", "Pwm_F Max", "Teste", "Log HAL", "Voltar"},
+  {"Enc.Invert", "Ext.Pot.", "Trigger", "Pwm_F Max", "Test", "HAL Logg", "Tillbaka"}
 };
 
 static const char* SENSOR_MENU_LABELS[LANG_COUNT][4] = {
