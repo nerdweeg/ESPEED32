@@ -368,6 +368,17 @@
       <li>Själva loggningen kräver inte WiFi. Du kan ha WiFi avstängt och använda USB/WebSerial senare, eller slå på WiFi separat för att följa loggningen live i webbläsaren.</li>
       <li>Om WiFi redan är aktivt när loggningen startar, förblir WiFi på så länge loggningen pågår.</li>
     </ol>
+    <h3>HAL-fellogg</h3>
+    <ul>
+      <li><code>INSTALLN -> LOGGING -> HAL</code> visar hur ofta triggersensorn har fallerat sedan räknarna senast nollställdes.</li>
+      <li>Översta raden visar aktiv sensor. Den markeras med <code>!</code> medan sensorn har fel.</li>
+      <li><code>LASFEL</code>: sensorn slutade svara eller hittades inte vid uppstart.</li>
+      <li><code>FRUSEN</code>: sensorn svarade men slutade mäta.</li>
+      <li><code>LAGAD</code>: kontrollen fick tillbaka sensorn utan omstart.</li>
+      <li><code>UPPSTART</code>: antal uppstarter sedan senaste nollställningen. Kontrollen har ingen klocka, så detta är tidsreferensen, till exempel 3 läsfel på 120 uppstarter.</li>
+      <li><code>ATERSTALL</code> nollställer räknarna efter dubbel bekräftelse.</li>
+      <li>Medan sensorn har fel räknas triggern som släppt, så bilen bromsar som om du släppte. Kontrollen försöker själv få tillbaka sensorn.</li>
+    </ul>
     <h3>WiFi</h3>
     <ol>
       <li>Öppna <code>INSTALLN -> WIFI</code> för att komma till WiFi-undermenyn.</li>
@@ -506,6 +517,7 @@
 |  |- LOGGING
 |  |  |- START/STOPP NU
 |  |  |- AUTO AV (1-120 min, standard 30)
+|  |  |- HAL
 |  |  `- TILLBAKA
 |  |- LAS
 |  |  |- MENYVAL (PA/AV, standard AV)

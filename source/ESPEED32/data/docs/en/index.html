@@ -531,6 +531,17 @@ details.doc-fold>:not(summary){margin-top:8px}
       <li>Logging itself does not require WiFi. You can keep WiFi off and use USB/WebSerial later, or turn WiFi on separately for live web viewing.</li>
       <li>If WiFi is already active when logging starts, WiFi stays up while logging is running.</li>
     </ol>
+    <h3>HAL fault log</h3>
+    <ul>
+      <li><code>SETTINGS -> LOGGING -> HAL</code> shows how often the trigger sensor has failed since the counters were last reset.</li>
+      <li>The top row shows the active sensor. It is marked with <code>!</code> while the sensor is faulted.</li>
+      <li><code>READ ERR</code>: the sensor stopped answering, or was not found at boot.</li>
+      <li><code>FROZEN</code>: the sensor answered but stopped measuring.</li>
+      <li><code>RECOVERED</code>: the controller brought the sensor back without a restart.</li>
+      <li><code>BOOTS</code>: boots since the last reset. The controller has no clock, so this is the time reference, for example 3 read errors over 120 boots.</li>
+      <li><code>RESET</code> zeroes the counters after a double confirmation.</li>
+      <li>While the sensor is faulted, the trigger is treated as released, so the car brakes as if you let go. The controller tries to bring the sensor back by itself.</li>
+    </ul>
     <h3>WiFi</h3>
     <ol>
       <li>Open <code>SETTINGS -> WIFI</code> to enter the WiFi submenu.</li>
@@ -669,6 +680,7 @@ details.doc-fold>:not(summary){margin-top:8px}
 |  |- LOGGING
 |  |  |- START/STOP NOW
 |  |  |- AUTO OFF (1-120 min, default 30)
+|  |  |- HAL
 |  |  `- BACK
 |  |- LOCK
 |  |  |- MENU ITEM (ON/OFF, default OFF)

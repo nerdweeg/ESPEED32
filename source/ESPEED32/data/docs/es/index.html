@@ -515,6 +515,17 @@ details.doc-fold>:not(summary){margin-top:8px}
       <li>El logging no necesita WiFi por si mismo. Puedes dejar WiFi apagado y usar USB/WebSerial mas tarde, o activar WiFi aparte para ver la web en vivo.</li>
       <li>Si WiFi ya esta activo cuando empieza el logging, WiFi se mantiene activo mientras dure el logging.</li>
     </ol>
+    <h3>Registro de fallos HAL</h3>
+    <ul>
+      <li><code>SETTINGS -> LOGGING -> HAL</code> muestra cuantas veces ha fallado el sensor del gatillo desde el ultimo reset de los contadores.</li>
+      <li>La fila superior muestra el sensor activo. Se marca con <code>!</code> mientras el sensor tiene un fallo.</li>
+      <li><code>ERR LECT</code>: el sensor dejo de responder o no se encontro al arrancar.</li>
+      <li><code>CONGELADO</code>: el sensor respondia pero dejo de medir.</li>
+      <li><code>RECUPER.</code>: el controlador recupero el sensor sin reiniciar.</li>
+      <li><code>ARRANQUES</code>: arranques desde el ultimo reset. El controlador no tiene reloj, asi que esta es la referencia de tiempo, por ejemplo 3 errores de lectura en 120 arranques.</li>
+      <li><code>RESET</code> pone los contadores a cero tras una doble confirmacion.</li>
+      <li>Mientras el sensor tiene un fallo, el gatillo se trata como suelto y el coche frena como si lo soltaras. El controlador intenta recuperar el sensor por si mismo.</li>
+    </ul>
     <h3>WiFi</h3>
     <ol>
       <li>Entrar en <code>SETTINGS -> WIFI</code> para abrir el submenu WiFi.</li>
@@ -653,6 +664,7 @@ details.doc-fold>:not(summary){margin-top:8px}
 |  |- LOGGING
 |  |  |- START/STOP NOW
 |  |  |- AUTO OFF (1-120 min, default 30)
+|  |  |- HAL
 |  |  `- BACK
 |  |- BLOQUEO
 |  |  |- MENU (OFF/ON, predeterminado OFF)

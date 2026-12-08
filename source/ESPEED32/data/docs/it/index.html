@@ -518,6 +518,17 @@ details.doc-fold>:not(summary){margin-top:8px}
       <li>Il logging non richiede WiFi di per se. Puoi lasciare WiFi spento e usare USB/WebSerial dopo, oppure attivare WiFi separatamente per la vista web live.</li>
       <li>Se WiFi e gia attivo quando parte il logging, WiFi resta attivo mentre il logging e in corso.</li>
     </ol>
+    <h3>Registro guasti HAL</h3>
+    <ul>
+      <li><code>SETTINGS -> LOGGING -> HAL</code> mostra quante volte il sensore del grilletto si e guastato dall'ultimo azzeramento dei contatori.</li>
+      <li>La riga in alto mostra il sensore attivo. E marcato con <code>!</code> mentre il sensore e in errore.</li>
+      <li><code>ERR LETT</code>: il sensore ha smesso di rispondere o non e stato trovato all'avvio.</li>
+      <li><code>BLOCCATO</code>: il sensore rispondeva ma ha smesso di misurare.</li>
+      <li><code>RIPRIST.</code>: il controller ha ripristinato il sensore senza riavvio.</li>
+      <li><code>AVVII</code>: avvii dall'ultimo azzeramento. Il controller non ha un orologio, quindi questo e il riferimento temporale, per esempio 3 errori di lettura su 120 avvii.</li>
+      <li><code>RESET</code> azzera i contatori dopo una doppia conferma.</li>
+      <li>Mentre il sensore e in errore, il grilletto e considerato rilasciato e l'auto frena come se lo lasciassi. Il controller prova da solo a ripristinare il sensore.</li>
+    </ul>
     <h3>WiFi</h3>
     <ol>
       <li>Apri <code>SETTINGS -> WIFI</code> per entrare nel sottomenu WiFi.</li>
@@ -656,6 +667,7 @@ details.doc-fold>:not(summary){margin-top:8px}
 |  |- LOGGING
 |  |  |- START/STOP NOW
 |  |  |- AUTO OFF (1-120 min, default 30)
+|  |  |- HAL
 |  |  `- BACK
 |  |- BLOCCO
 |  |  |- VOCE MENU (OFF/ON, predefinito OFF)

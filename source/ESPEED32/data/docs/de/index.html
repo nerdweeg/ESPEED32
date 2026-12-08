@@ -527,6 +527,17 @@ details.doc-fold>:not(summary){margin-top:8px}
       <li>Logging selbst braucht kein WiFi. Du kannst WiFi aus lassen und spaeter USB/WebSerial nutzen, oder WiFi separat fuer Live-Webansicht starten.</li>
       <li>Wenn WiFi beim Start des Loggings bereits aktiv ist, bleibt WiFi waehrend des Loggings an.</li>
     </ol>
+    <h3>HAL-Fehlerprotokoll</h3>
+    <ul>
+      <li><code>SETTINGS -> LOGGING -> HAL</code> zeigt, wie oft der Triggersensor seit dem letzten Zuruecksetzen der Zaehler ausgefallen ist.</li>
+      <li>Die oberste Zeile zeigt den aktiven Sensor. Bei einem Sensorfehler ist er mit <code>!</code> markiert.</li>
+      <li><code>LESEFEHL</code>: der Sensor hat nicht mehr geantwortet oder wurde beim Start nicht gefunden.</li>
+      <li><code>EINGEFR.</code>: der Sensor hat geantwortet, aber nicht mehr gemessen.</li>
+      <li><code>BEHOBEN</code>: der Controller hat den Sensor ohne Neustart wiederhergestellt.</li>
+      <li><code>STARTS</code>: Starts seit dem letzten Zuruecksetzen. Der Controller hat keine Uhr, daher ist dies die Zeitreferenz, zum Beispiel 3 Lesefehler bei 120 Starts.</li>
+      <li><code>RESET</code> setzt die Zaehler nach doppelter Bestaetigung auf null.</li>
+      <li>Solange der Sensor gestoert ist, gilt der Trigger als losgelassen, und das Auto bremst wie beim Loslassen. Der Controller versucht selbst, den Sensor wiederherzustellen.</li>
+    </ul>
     <h3>WiFi</h3>
     <ol>
       <li><code>SETTINGS -> WIFI</code> oeffnen, um ins WiFi-Untermenue zu gehen.</li>
@@ -665,6 +676,7 @@ details.doc-fold>:not(summary){margin-top:8px}
 |  |- LOGGING
 |  |  |- START/STOP NOW
 |  |  |- AUTO OFF (1-120 min, default 30)
+|  |  |- HAL
 |  |  `- BACK
 |  |- SPERRE
 |  |  |- MENUPUNKT (AUS/EIN, Standard AUS)

@@ -367,6 +367,17 @@
       <li>O logging nao exige WiFi. Pode manter o WiFi desligado e usar USB/WebSerial depois, ou ligar o WiFi separadamente para vista live na web.</li>
       <li>Se o WiFi ja estiver ativo quando o logging comeca, o WiFi permanece ligado enquanto o logging estiver ativo.</li>
     </ol>
+    <h3>Registo de falhas HAL</h3>
+    <ul>
+      <li><code>SETTINGS -&gt; LOGGING -&gt; HAL</code> mostra quantas vezes o sensor do gatilho falhou desde o ultimo reset dos contadores.</li>
+      <li>A linha de cima mostra o sensor ativo. Fica marcado com <code>!</code> enquanto o sensor estiver em falha.</li>
+      <li><code>ERR LEIT</code>: o sensor deixou de responder ou nao foi encontrado no arranque.</li>
+      <li><code>CONGELADO</code>: o sensor respondia mas deixou de medir.</li>
+      <li><code>RECUPER.</code>: o controlador recuperou o sensor sem reiniciar.</li>
+      <li><code>ARRANQUES</code>: arranques desde o ultimo reset. O controlador nao tem relogio, por isso esta e a referencia de tempo, por exemplo 3 erros de leitura em 120 arranques.</li>
+      <li><code>RESET</code> poe os contadores a zero apos uma dupla confirmacao.</li>
+      <li>Enquanto o sensor estiver em falha, o gatilho e tratado como solto e o carro trava como se o largasse. O controlador tenta recuperar o sensor sozinho.</li>
+    </ul>
     <h3>WiFi</h3>
     <ol>
       <li>Abra <code>SETTINGS -&gt; WIFI</code> para entrar no submenu WiFi.</li>
@@ -505,6 +516,7 @@
 |  |- LOGGING
 |  |  |- START/STOP NOW
 |  |  |- AUTO OFF (1-120 min, default 30)
+|  |  |- HAL
 |  |  `- BACK
 |  |- BLOQ
 |  |  |- ITEM MENU (OFF/ON, padrão OFF)
