@@ -10,7 +10,6 @@
 #include "power_ui.h"
 #include "ui_render.h"
 #include "menu_input.h"
-#include "fault_log.h"
 #include "settings_fault_log_screen.h"
 
 static const char* HARDWARE_MENU_LABELS[LANG_COUNT][HARDWARE_ITEMS_COUNT] = {
@@ -442,13 +441,9 @@ void showHardwareSettings() {
       uint8_t lang = g_storedVar.language;
       char familyBuf[16];
       char pwmMaxBuf[8];
-      char faultBuf[8];
       HAL_GetTriggerSensorFamilyLabel(familyBuf, sizeof(familyBuf));
       uint16_t displayProfile = (hwMenuState == VALUE_SELECTION) ? tempPwmProfile : getConfiguredPwmFreqMaxProfile();
       snprintf(pwmMaxBuf, sizeof(pwmMaxBuf), "%uk", (unsigned int)pwmFreqMaxProfileToWholeKHz(displayProfile));
-      /* Sensor faults since the last fault log reset, so a failing sensor shows at a glance */
-      uint32_t faultCount = faultLogGet(FAULT_LOG_HAL_READ) + faultLogGet(FAULT_LOG_HAL_FROZEN);
-      snprintf(faultBuf, sizeof(faultBuf), "%lu", (unsigned long)min(faultCount, (uint32_t)99999));
 
       for (uint8_t i = 0; i < HARDWARE_ITEMS_COUNT; i++) {
         bool isNameSel  = (sel == i && hwMenuState == ITEM_SELECTION);
@@ -466,8 +461,6 @@ void showHardwareSettings() {
           value = familyBuf;
         } else if (i == itemPwmMax) {
           value = pwmMaxBuf;
-        } else if (i == itemFaultLog) {
-          value = faultBuf;
         }
 
         if (value != nullptr && value[0] != '\0') {
@@ -476,8 +469,6 @@ void showHardwareSettings() {
             fieldChars = 3;
           } else if (i == itemPwmMax) {
             fieldChars = 3;
-          } else if (i == itemFaultLog) {
-            fieldChars = 5;
           }
           drawRightAlignedValue(i * lineH, value, isNameSel || isValueSel, fieldChars);
         }
