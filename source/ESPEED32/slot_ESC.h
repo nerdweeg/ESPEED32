@@ -576,7 +576,7 @@ typedef void (*FunctionPointer_type)(void);
  * @details Describes a single item in the menu system
  */
 typedef struct {
-  char name[10];                  /* Item name displayed in menu */
+  char name[11];                  /* Item name displayed in menu (10 chars fit the large list font) */
   void *value;                    /* Pointer to value (cast to appropriate type) */
   ItemValueType_enum type;        /* Value type for display formatting */
   uint16_t maxValue;              /* Maximum allowed value */

@@ -15,14 +15,14 @@ const char* MENU_NAMES[][12] = {
 
 /* Settings menu item names: [language][item] */
 const char* SETTINGS_MENU_NAMES[][12] = {
-  /* NOR */ {"STROM", "SKJERM", "LYD", "HARDWARE", "STATS", "WIFI", "LOGGING", "LAS", "USB INFO", "NULLSTILL", "INFO", "TILBAKE"},
-  /* ENG */ {"POWER", "DISPLAY", "SOUND", "HARDWARE", "STATS", "WIFI", "LOGGING", "LOCK", "USB INFO", "RESET", "ABOUT", "BACK"},
-  /* ESP */ {"ENERGIA", "PANTALLA", "SONIDO", "HARDWARE", "STATS", "WIFI", "LOGGING", "BLOQUEO", "USB INFO", "RESET", "ACERCA", "ATRAS"},
-  /* DEU */ {"STROM", "ANZEIGE", "TON", "HARDWARE", "STATS", "WIFI", "LOGGING", "SPERRE", "USB INFO", "RESET", "INFO", "ZURUCK"},
-  /* ITA */ {"POTENZA", "SCHERMO", "SUONO", "HARDWARE", "STATS", "WIFI", "LOGGING", "BLOCCO", "USB INFO", "RESET", "INFO", "INDIETRO"},
-  /* NLD */ {"STROOM", "DISPLAY", "GELUID", "HARDWARE", "STATS", "WIFI", "LOGGING", "VERGR", "USB INFO", "RESET", "INFO", "TERUG"},
-  /* POR */ {"ENERGIA", "ECRA", "SOM", "HARDWARE", "STATS", "WIFI", "LOGGING", "BLOQ", "USB INFO", "RESET", "SOBRE", "VOLTAR"},
-  /* SWE */ {"STROM", "SKARM", "LJUD", "HARDWARE", "STATS", "WIFI", "LOGGING", "LAS", "USB INFO", "ATERSTALL", "INFO", "TILLBAKA"}
+  /* NOR */ {"STROM", "SKJERM", "LYD", "HARDWARE", "STATS", "WIFI", "TELEMETRI", "LAS", "USB INFO", "NULLSTILL", "INFO", "TILBAKE"},
+  /* ENG */ {"POWER", "DISPLAY", "SOUND", "HARDWARE", "STATS", "WIFI", "TELEMETRY", "LOCK", "USB INFO", "RESET", "ABOUT", "BACK"},
+  /* ESP */ {"ENERGIA", "PANTALLA", "SONIDO", "HARDWARE", "STATS", "WIFI", "TELEMETRIA", "BLOQUEO", "USB INFO", "RESET", "ACERCA", "ATRAS"},
+  /* DEU */ {"STROM", "ANZEIGE", "TON", "HARDWARE", "STATS", "WIFI", "TELEMETRIE", "SPERRE", "USB INFO", "RESET", "INFO", "ZURUCK"},
+  /* ITA */ {"POTENZA", "SCHERMO", "SUONO", "HARDWARE", "STATS", "WIFI", "TELEMETRIA", "BLOCCO", "USB INFO", "RESET", "INFO", "INDIETRO"},
+  /* NLD */ {"STROOM", "DISPLAY", "GELUID", "HARDWARE", "STATS", "WIFI", "TELEMETRIE", "VERGR", "USB INFO", "RESET", "INFO", "TERUG"},
+  /* POR */ {"ENERGIA", "ECRA", "SOM", "HARDWARE", "STATS", "WIFI", "TELEMETRIA", "BLOQ", "USB INFO", "RESET", "SOBRE", "VOLTAR"},
+  /* SWE */ {"STROM", "SKARM", "LJUD", "HARDWARE", "STATS", "WIFI", "TELEMETRI", "LAS", "USB INFO", "ATERSTALL", "INFO", "TILLBAKA"}
 };
 
 /* Power submenu item names: [language][item] */
@@ -210,14 +210,14 @@ const char* MENU_NAMES_PASCAL[][12] = {
 
 /* Settings menu item names - Pascal Case: [language][item] */
 const char* SETTINGS_MENU_NAMES_PASCAL[][12] = {
-  /* NOR */ {"Strom", "Skjerm", "Lyd", "Hardware", "Stats", "Wifi", "Logging", "Las", "Usb info", "Nullstill", "Info", "Tilbake"},
-  /* ENG */ {"Power", "Display", "Sound", "Hardware", "Stats", "Wifi", "Logging", "Lock", "Usb info", "Reset", "About", "Back"},
-  /* ESP */ {"Energia", "Pantalla", "Sonido", "Hardware", "Stats", "Wifi", "Logging", "Bloqueo", "Usb info", "Reset", "Acerca", "Atras"},
-  /* DEU */ {"Strom", "Anzeige", "Ton", "Hardware", "Stats", "Wifi", "Logging", "Sperre", "Usb info", "Reset", "Info", "Zuruck"},
-  /* ITA */ {"Potenza", "Schermo", "Suono", "Hardware", "Stats", "Wifi", "Logging", "Blocco", "Usb info", "Reset", "Info", "Indietro"},
-  /* NLD */ {"Stroom", "Display", "Geluid", "Hardware", "Stats", "Wifi", "Logging", "Vergr", "Usb info", "Reset", "Info", "Terug"},
-  /* POR */ {"Energia", "Ecra", "Som", "Hardware", "Stats", "Wifi", "Logging", "Bloq", "Usb info", "Reset", "Sobre", "Voltar"},
-  /* SWE */ {"Strom", "Skarm", "Ljud", "Hardware", "Stats", "Wifi", "Logging", "Las", "Usb info", "Aterstall", "Info", "Tillbaka"}
+  /* NOR */ {"Strom", "Skjerm", "Lyd", "Hardware", "Stats", "Wifi", "Telemetri", "Las", "Usb info", "Nullstill", "Info", "Tilbake"},
+  /* ENG */ {"Power", "Display", "Sound", "Hardware", "Stats", "Wifi", "Telemetry", "Lock", "Usb info", "Reset", "About", "Back"},
+  /* ESP */ {"Energia", "Pantalla", "Sonido", "Hardware", "Stats", "Wifi", "Telemetria", "Bloqueo", "Usb info", "Reset", "Acerca", "Atras"},
+  /* DEU */ {"Strom", "Anzeige", "Ton", "Hardware", "Stats", "Wifi", "Telemetrie", "Sperre", "Usb info", "Reset", "Info", "Zuruck"},
+  /* ITA */ {"Potenza", "Schermo", "Suono", "Hardware", "Stats", "Wifi", "Telemetria", "Blocco", "Usb info", "Reset", "Info", "Indietro"},
+  /* NLD */ {"Stroom", "Display", "Geluid", "Hardware", "Stats", "Wifi", "Telemetrie", "Vergr", "Usb info", "Reset", "Info", "Terug"},
+  /* POR */ {"Energia", "Ecra", "Som", "Hardware", "Stats", "Wifi", "Telemetria", "Bloq", "Usb info", "Reset", "Sobre", "Voltar"},
+  /* SWE */ {"Strom", "Skarm", "Ljud", "Hardware", "Stats", "Wifi", "Telemetri", "Las", "Usb info", "Aterstall", "Info", "Tillbaka"}
 };
 
 /* Power submenu item names - Pascal Case: [language][item] */
