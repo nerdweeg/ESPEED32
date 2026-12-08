@@ -3,7 +3,7 @@
 
 #include <stdint.h>
 
-/* Persistent fault counters, shown under SETTINGS -> LOGGING.
+/* Persistent fault counters, shown under SETTINGS -> HARDWARE -> FAULT LOG.
  * The controller has no wall clock, so the boot count since the last reset is
  * the time reference: "3 read faults over 120 boots".
  * Counters are written to NVS only at boot and when a fault is recorded, so
