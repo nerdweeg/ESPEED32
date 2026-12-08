@@ -118,7 +118,7 @@ void showSettingsMenu() {
           resumeAfterSettingsChild();
           continue;
         }
-        /* LOGGING submenu */
+        /* TELEMETRY submenu (telemetry logging) */
         if (settingsSelector == SETTINGS_ITEMS_COUNT - 5) {
           showLoggingSettings();
           if (isEscapeToMainRequested()) break;

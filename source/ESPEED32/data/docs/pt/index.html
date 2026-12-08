@@ -465,7 +465,7 @@ details.doc-fold>:not(summary){margin-top:8px}
       <li><code>HARDWARE</code>: direcao do encoder, overrides por potenciometros externos, informacao/override do sensor do gatilho e auto-teste.</li>
       <li><code>STATS</code>: mostrar ou ocultar a entrada STATS no menu principal. Predefinido OFF.</li>
       <li><code>WIFI</code>: WiFi em segundo plano, pagina de informacao, QR code e temporizador de desligar automatico.</li>
-      <li><code>LOGGING</code>: iniciar/parar logging local de telemetria e um temporizador separado de auto-off para logging (predefinido 30 min).</li>
+      <li><code>TELEMETRIA</code>: iniciar/parar logging local de telemetria e um temporizador separado de auto-off para logging (predefinido 30 min).</li>
       <li><code>BLOQ</code>: configure o bloqueio de configuracoes — ative BLOQ no menu principal (padrao OFF), defina a duracao do atalho do botao de travao (OFF ou 1–10 s, padrao 5 s) e escolha se o popup de confirmacao <code>LOCKED</code>/<code>UNLOCKED</code> deve ser mostrado.</li>
     </ul>
     <h3>Submenu HARDWARE</h3>
@@ -475,6 +475,17 @@ details.doc-fold>:not(summary){margin-top:8px}
       <li><code>TRIGGER</code>: mostra a familia do sensor do gatilho e o tipo ativo. Em builds <code>TLE493D</code> tambem pode fazer override de <code>TYPE</code> entre <code>AUTO</code>, <code>W2B6</code>, <code>W2B6_A0</code> e <code>P3B6</code>.</li>
       <li><code>PWM_F MAX</code>: limite global para <code>PWM_F</code>. Escolhe 5, 10, 20 ou 25 kHz. <code>PWM_F</code> ajusta-se depois em passos de 0.1 kHz ate esse teto. Se baixares este valor, todos os perfis de carro ficam limitados a esse teto. Desvantagem de PWM alto (acima de cerca de 20 kHz): o driver do motor comuta mais vezes, por isso as perdas aumentam e aquece mais. As transicoes de comutacao ocupam tambem uma parte maior de cada periodo, pelo que a resposta com muito pouco e com muito gatilho fica menos linear. Usa a frequencia mais baixa que te agrade e verifica a temperatura do driver acima de 20 kHz.</li>
       <li><code>TEST</code>: executa o auto-teste de 9 passos para OLED, botoes, gatilho e outputs.</li>
+    </ul>
+    <h3>Registo de falhas HAL</h3>
+    <ul>
+      <li><code>SETTINGS -&gt; HARDWARE -&gt; FALHAS</code> mostra quantas vezes o sensor do gatilho falhou desde o ultimo reset dos contadores.</li>
+      <li>A linha de cima mostra o sensor ativo. Fica marcado com <code>!</code> enquanto o sensor estiver em falha.</li>
+      <li><code>ERR LEIT</code>: o sensor deixou de responder ou nao foi encontrado no arranque.</li>
+      <li><code>CONGELADO</code>: o sensor respondia mas deixou de medir.</li>
+      <li><code>RECUPER.</code>: o controlador recuperou o sensor sem reiniciar.</li>
+      <li><code>ARRANQUES</code>: arranques desde o ultimo reset. O controlador nao tem relogio, por isso esta e a referencia de tempo, por exemplo 3 erros de leitura em 120 arranques.</li>
+      <li><code>RESET</code> poe os contadores a zero apos uma dupla confirmacao.</li>
+      <li>Enquanto o sensor estiver em falha, o gatilho e tratado como solto e o carro trava como se o largasse. O controlador tenta recuperar o sensor sozinho.</li>
     </ul>
     <h3>Consumo estimado de corrente (eletronica do controlador)</h3>
     <table>
@@ -524,23 +535,12 @@ details.doc-fold>:not(summary){margin-top:8px}
     <h2>8. Logging, backup/restauro via WiFi/USB e OTA</h2>
     <h3>Logging</h3>
     <ol>
-      <li>Abra <code>SETTINGS -&gt; LOGGING</code>.</li>
+      <li>Abra <code>SETTINGS -&gt; TELEMETRIA</code>.</li>
       <li><code>START NOW</code>/<code>STOP NOW</code>: inicia ou para o logging local de telemetria imediatamente.</li>
       <li><code>AUTO OFF</code>: define o timeout de logging (1-120 min, predefinido 30 min).</li>
       <li>O logging nao exige WiFi. Pode manter o WiFi desligado e usar USB/WebSerial depois, ou ligar o WiFi separadamente para vista live na web.</li>
       <li>Se o WiFi ja estiver ativo quando o logging comeca, o WiFi permanece ligado enquanto o logging estiver ativo.</li>
     </ol>
-    <h3>Registo de falhas HAL</h3>
-    <ul>
-      <li><code>SETTINGS -&gt; LOGGING -&gt; HAL</code> mostra quantas vezes o sensor do gatilho falhou desde o ultimo reset dos contadores.</li>
-      <li>A linha de cima mostra o sensor ativo. Fica marcado com <code>!</code> enquanto o sensor estiver em falha.</li>
-      <li><code>ERR LEIT</code>: o sensor deixou de responder ou nao foi encontrado no arranque.</li>
-      <li><code>CONGELADO</code>: o sensor respondia mas deixou de medir.</li>
-      <li><code>RECUPER.</code>: o controlador recuperou o sensor sem reiniciar.</li>
-      <li><code>ARRANQUES</code>: arranques desde o ultimo reset. O controlador nao tem relogio, por isso esta e a referencia de tempo, por exemplo 3 erros de leitura em 120 arranques.</li>
-      <li><code>RESET</code> poe os contadores a zero apos uma dupla confirmacao.</li>
-      <li>Enquanto o sensor estiver em falha, o gatilho e tratado como solto e o carro trava como se o largasse. O controlador tenta recuperar o sensor sozinho.</li>
-    </ul>
     <h3>WiFi</h3>
     <ol>
       <li>Abra <code>SETTINGS -&gt; WIFI</code> para entrar no submenu WiFi.</li>
@@ -667,6 +667,7 @@ details.doc-fold>:not(summary){margin-top:8px}
 |  |  |  `- BACK
 |  |  |- PWM_F MAX (5/10/20/25 kHz)
 |  |  |- TEST (Self-Test, 9 steps)
+|  |  |- FALHAS
 |  |  `- BACK
 |  |- STATS (ON/OFF, default OFF)
 |  |- WIFI
@@ -676,10 +677,9 @@ details.doc-fold>:not(summary){margin-top:8px}
 |  |  |- SHOW QR [so AP]
 |  |  |- AUTO OFF (1-120 min, default 10)
 |  |  `- BACK
-|  |- LOGGING
+|  |- TELEMETRIA
 |  |  |- START/STOP NOW
 |  |  |- AUTO OFF (1-120 min, default 30)
-|  |  |- HAL
 |  |  `- BACK
 |  |- BLOQ
 |  |  |- ITEM MENU (OFF/ON, padrão OFF)

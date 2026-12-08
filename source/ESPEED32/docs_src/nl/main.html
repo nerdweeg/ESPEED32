@@ -302,7 +302,7 @@
       <li><code>HARDWARE</code>: encoderrichting, overrides via externe potmeters, info/override voor triggersensor en zelftest.</li>
       <li><code>STATS</code>: toon of verberg de STATS-ingang in het hoofdmenu. Standaard OFF.</li>
       <li><code>WIFI</code>: WiFi op de achtergrond, directe infopagina, QR-code en WiFi auto-off timer.</li>
-      <li><code>LOGGING</code>: lokaal telemetrieloggen starten/stoppen plus aparte auto-off timer voor logging, standaard 30 min.</li>
+      <li><code>TELEMETRIE</code>: lokaal telemetrieloggen starten/stoppen plus aparte auto-off timer voor logging, standaard 30 min.</li>
       <li><code>VERGR</code>: configureer de instellingsvergrendeling — activeer VERGR in het hoofdmenu (standaard UIT), stel de duur van de remknop-sneltoets in (UIT of 1–10 s, standaard 5 s) en kies of de <code>LOCKED</code>/<code>UNLOCKED</code>-bevestigingspopup wordt getoond.</li>
     </ul>
     <h3>Submenu HARDWARE</h3>
@@ -312,6 +312,17 @@
       <li><code>TRIGGER</code>: toont triggersensorfamilie en actief type. Op <code>TLE493D</code>-builds kun je ook <code>TYPE</code> overriden tussen <code>AUTO</code>, <code>W2B6</code>, <code>W2B6_A0</code> en <code>P3B6</code>.</li>
       <li><code>PWM_F MAX</code>: globale bovengrens voor <code>PWM_F</code>. Kies 5, 10, 20 of 25 kHz. <code>PWM_F</code> stel je daarna in stappen van 0.1 kHz in tot die limiet. Verlaag je deze, dan worden alle autoprofielen tot die limiet begrensd. Nadeel van hoge PWM (boven ongeveer 20 kHz): de motordriver schakelt vaker, dus de schakelverliezen stijgen en de driver wordt warmer. De schakelflanken nemen ook een groter deel van elke periode in, waardoor de respons bij heel weinig en heel veel gas minder lineair wordt. Gebruik de laagste frequentie die goed voelt en controleer de drivertemperatuur boven 20 kHz.</li>
       <li><code>TEST</code>: voert de 9-stappen zelftest uit voor OLED, knoppen, trigger en outputs.</li>
+    </ul>
+    <h3>HAL-foutlog</h3>
+    <ul>
+      <li><code>SETTINGS -&gt; HARDWARE -&gt; FOUTLOG</code> toont hoe vaak de triggersensor is uitgevallen sinds de tellers voor het laatst zijn gereset.</li>
+      <li>De bovenste regel toont de actieve sensor. Die is gemarkeerd met <code>!</code> zolang de sensor een fout heeft.</li>
+      <li><code>LEESFOUT</code>: de sensor reageerde niet meer of werd bij het opstarten niet gevonden.</li>
+      <li><code>BEVROREN</code>: de sensor reageerde wel maar mat niet meer.</li>
+      <li><code>HERSTELD</code>: de controller heeft de sensor zonder herstart teruggebracht.</li>
+      <li><code>STARTS</code>: aantal keer opgestart sinds de laatste reset. De controller heeft geen klok, dus dit is de tijdsreferentie, bijvoorbeeld 3 leesfouten op 120 starts.</li>
+      <li><code>RESET</code> zet de tellers na een dubbele bevestiging op nul.</li>
+      <li>Zolang de sensor een fout heeft, geldt de trigger als losgelaten en remt de auto alsof je loslaat. De controller probeert de sensor zelf terug te brengen.</li>
     </ul>
     <h3>Geschat stroomverbruik van de controller-elektronica</h3>
     <table>
@@ -361,23 +372,12 @@
     <h2>8. Logging, WiFi/USB-back-up, herstel en OTA</h2>
     <h3>Logging</h3>
     <ol>
-      <li>Open <code>SETTINGS -&gt; LOGGING</code>.</li>
+      <li>Open <code>SETTINGS -&gt; TELEMETRIE</code>.</li>
       <li><code>START NOW</code>/<code>STOP NOW</code>: start of stop lokaal telemetrieloggen direct.</li>
       <li><code>AUTO OFF</code>: stel een timeout in voor logging, 1-120 min, standaard 30 min.</li>
       <li>Voor logging zelf is geen WiFi nodig. Je kunt WiFi uit laten en later USB/WebSerial gebruiken, of WiFi apart inschakelen voor live webweergave.</li>
       <li>Als WiFi al actief is wanneer logging start, blijft WiFi actief zolang logging draait.</li>
     </ol>
-    <h3>HAL-foutlog</h3>
-    <ul>
-      <li><code>SETTINGS -&gt; LOGGING -&gt; HAL</code> toont hoe vaak de triggersensor is uitgevallen sinds de tellers voor het laatst zijn gereset.</li>
-      <li>De bovenste regel toont de actieve sensor. Die is gemarkeerd met <code>!</code> zolang de sensor een fout heeft.</li>
-      <li><code>LEESFOUT</code>: de sensor reageerde niet meer of werd bij het opstarten niet gevonden.</li>
-      <li><code>BEVROREN</code>: de sensor reageerde wel maar mat niet meer.</li>
-      <li><code>HERSTELD</code>: de controller heeft de sensor zonder herstart teruggebracht.</li>
-      <li><code>STARTS</code>: aantal keer opgestart sinds de laatste reset. De controller heeft geen klok, dus dit is de tijdsreferentie, bijvoorbeeld 3 leesfouten op 120 starts.</li>
-      <li><code>RESET</code> zet de tellers na een dubbele bevestiging op nul.</li>
-      <li>Zolang de sensor een fout heeft, geldt de trigger als losgelaten en remt de auto alsof je loslaat. De controller probeert de sensor zelf terug te brengen.</li>
-    </ul>
     <h3>WiFi</h3>
     <ol>
       <li>Open <code>SETTINGS -&gt; WIFI</code> om het WiFi-submenu te openen.</li>
@@ -504,6 +504,7 @@
 |  |  |  `- BACK
 |  |  |- PWM_F MAX (5/10/20/25 kHz)
 |  |  |- TEST (Self-Test, 9 steps)
+|  |  |- FOUTLOG
 |  |  `- BACK
 |  |- STATS (ON/OFF, default OFF)
 |  |- WIFI
@@ -513,10 +514,9 @@
 |  |  |- SHOW QR [alleen AP]
 |  |  |- AUTO OFF (1-120 min, default 10)
 |  |  `- BACK
-|  |- LOGGING
+|  |- TELEMETRIE
 |  |  |- START/STOP NOW
 |  |  |- AUTO OFF (1-120 min, default 30)
-|  |  |- HAL
 |  |  `- BACK
 |  |- VERGR
 |  |  |- MENU ITEM (UIT/AAN, standaard UIT)

@@ -466,7 +466,7 @@ details.doc-fold>:not(summary){margin-top:8px}
       <li><code>HARDWARE</code>: encoder-retning, eksterne pot-overstyringer, trigger-sensor info/override og selvtest.</li>
       <li><code>STATS</code>: vis eller skjul STATS i hovedmenyen. Default AV.</li>
       <li><code>WIFI</code>: bakgrunns-WiFi, infoside, QR-kode og auto-av for WiFi.</li>
-      <li><code>LOGGING</code>: lokal telemetrilogging med start/stopp og egen auto-av (default 30 min).</li>
+      <li><code>TELEMETRI</code>: lokal telemetrilogging med start/stopp og egen auto-av (default 30 min).</li>
       <li><code>LAS</code>: konfigurer innstillingslaas — aktiver LAS i hovedmenyen (standard AV), angi varighet for bremseknapp-snarvei (AV eller 1–10 s, standard 5 s), og velg om <code>LOCKED</code>/<code>UNLOCKED</code>-popupen skal vises.</li>
     </ul>
     <h3>HARDWARE-undermeny</h3>
@@ -476,6 +476,17 @@ details.doc-fold>:not(summary){margin-top:8px}
       <li><code>TRIGGER</code>: viser trigger-sensorfamilie og aktiv type. På <code>TLE493D</code>-builds kan du også overstyre <code>TYPE</code> mellom <code>AUTO</code>, <code>W2B6</code>, <code>W2B6_A0</code> og <code>P3B6</code>.</li>
       <li><code>PWM_F MAX</code>: global maks for <code>PWM_F</code>. Velg 5, 10, 20 eller 25 kHz. <code>PWM_F</code> kan da settes i steg på 0.1 kHz opp til denne grensen. Senker du den, begrenses alle bilprofiler ned til denne grensen. Ulempen med høy PWM (over ca. 20 kHz): motordriveren slår av og på oftere, så tapene øker og driveren blir varmere. Av/på-flankene tar også en større del av hver periode, så responsen helt nederst og helt øverst på gassen blir mindre lineær. Bruk laveste frekvens som føles bra, og sjekk temperaturen på driveren hvis du går over 20 kHz.</li>
       <li><code>TEST</code>: kjører 9-trinns selvtest for OLED, knapper, trigger og utganger.</li>
+    </ul>
+    <h3>HAL-feillogg</h3>
+    <ul>
+      <li><code>SETTINGS -> HARDWARE -> FEILLOGG</code> viser hvor ofte triggersensoren har feilet siden tellerne sist ble nullstilt.</li>
+      <li>Øverste linje viser aktiv sensor. Den merkes med <code>!</code> mens sensoren har feil.</li>
+      <li><code>LESEFEIL</code>: sensoren sluttet å svare, eller ble ikke funnet ved oppstart.</li>
+      <li><code>FROSSET</code>: sensoren svarte, men sluttet å måle.</li>
+      <li><code>FIKSET</code>: kontrolleren fikk sensoren tilbake uten omstart.</li>
+      <li><code>OPPSTART</code>: antall oppstarter siden siste nullstilling. Kontrolleren har ingen klokke, så dette er tidsreferansen, for eksempel 3 lesefeil over 120 oppstarter.</li>
+      <li><code>NULLSTILL</code> setter tellerne til null etter dobbel bekreftelse.</li>
+      <li>Mens sensoren har feil, regnes triggeren som sluppet, så bilen bremser som om du slapp. Kontrolleren prøver selv å få sensoren tilbake.</li>
     </ul>
     <h3>Anslått strømforbruk (kontroller-elektronikk)</h3>
     <table>
@@ -525,23 +536,12 @@ details.doc-fold>:not(summary){margin-top:8px}
     <h2>8. Logging, WiFi/USB backup, restore og OTA</h2>
     <h3>Logging</h3>
     <ol>
-      <li>Gå til <code>SETTINGS -> LOGGING</code>.</li>
+      <li>Gå til <code>SETTINGS -> TELEMETRI</code>.</li>
       <li><code>START NA</code>/<code>STOPP NA</code>: starter eller stopper lokal telemetrilogging med en gang.</li>
       <li><code>AUTO AV</code>: velg logging-timeout (1-120 min, default 30 min).</li>
       <li>Selve loggingen krever ikke WiFi. Du kan la WiFi være av og bruke USB/WebSerial senere, eller starte WiFi separat for live web-visning.</li>
       <li>Hvis WiFi allerede er aktivt når logging starter, holdes WiFi oppe mens loggingen går.</li>
     </ol>
-    <h3>HAL-feillogg</h3>
-    <ul>
-      <li><code>SETTINGS -> LOGGING -> HAL</code> viser hvor ofte triggersensoren har feilet siden tellerne sist ble nullstilt.</li>
-      <li>Øverste linje viser aktiv sensor. Den merkes med <code>!</code> mens sensoren har feil.</li>
-      <li><code>LESEFEIL</code>: sensoren sluttet å svare, eller ble ikke funnet ved oppstart.</li>
-      <li><code>FROSSET</code>: sensoren svarte, men sluttet å måle.</li>
-      <li><code>FIKSET</code>: kontrolleren fikk sensoren tilbake uten omstart.</li>
-      <li><code>OPPSTART</code>: antall oppstarter siden siste nullstilling. Kontrolleren har ingen klokke, så dette er tidsreferansen, for eksempel 3 lesefeil over 120 oppstarter.</li>
-      <li><code>NULLSTILL</code> setter tellerne til null etter dobbel bekreftelse.</li>
-      <li>Mens sensoren har feil, regnes triggeren som sluppet, så bilen bremser som om du slapp. Kontrolleren prøver selv å få sensoren tilbake.</li>
-    </ul>
     <h3>WiFi</h3>
     <ol>
       <li>Gå til <code>SETTINGS -> WIFI</code> for undermenyen.</li>
@@ -668,6 +668,7 @@ details.doc-fold>:not(summary){margin-top:8px}
 |  |  |  `- TILBAKE
 |  |  |- PWM_F MAX (5/10/20/25 kHz)
 |  |  |- TEST (Self-Test, 9 steg)
+|  |  |- FEILLOGG
 |  |  `- TILBAKE
 |  |- STATS (AV/PÅ, default AV)
 |  |- WIFI
@@ -677,10 +678,9 @@ details.doc-fold>:not(summary){margin-top:8px}
 |  |  |- VIS QR [kun AP]
 |  |  |- AUTO AV (1-120 min, default 10)
 |  |  `- BACK
-|  |- LOGGING
+|  |- TELEMETRI
 |  |  |- START/STOP NA
 |  |  |- AUTO AV (1-120 min, default 30)
-|  |  |- HAL
 |  |  `- BACK
 |  |- LAS
 |  |  |- MENYVALG (AV/PA, standard AV)

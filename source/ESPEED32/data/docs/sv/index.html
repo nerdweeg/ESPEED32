@@ -466,7 +466,7 @@ details.doc-fold>:not(summary){margin-top:8px}
       <li><code>HARDWARE</code>: encoderns riktning, externa potentiometrar, information och åsidosättning för avtryckarsensorn samt självtest.</li>
       <li><code>STATS</code>: visa eller dölj STATS i huvudmenyn. Standard AV.</li>
       <li><code>WIFI</code>: WiFi i bakgrunden, direkt infosida, QR-kod och automatisk avstängning av WiFi.</li>
-      <li><code>LOGGING</code>: start/stopp av lokal telemetriloggning samt en egen tidsgräns för automatisk avstängning (standard 30 min).</li>
+      <li><code>TELEMETRI</code>: start/stopp av lokal telemetriloggning samt en egen tidsgräns för automatisk avstängning (standard 30 min).</li>
       <li><code>LAS</code>: ställ in låset för inställningar. Slå på menyvalet LAS i huvudmenyn (standard AV), ange hålltiden för genvägen med bromsknappen (AV eller 1–10 s, standard 5 s) och välj om bekräftelserutan <code>LOCKED</code>/<code>UNLOCKED</code> ska visas.</li>
     </ul>
     <h3>Undermenyn HARDWARE</h3>
@@ -476,6 +476,17 @@ details.doc-fold>:not(summary){margin-top:8px}
       <li><code>TRIGGER</code>: visar avtryckarsensorns familj och aktiva typ. I <code>TLE493D</code>-byggen kan du också åsidosätta <code>TYP</code> mellan <code>AUTO</code>, <code>W2B6</code>, <code>W2B6_A0</code> och <code>P3B6</code>.</li>
       <li><code>PWM_F MAX</code>: globalt tak för <code>PWM_F</code>. Välj 5, 10, 20 eller 25 kHz. <code>PWM_F</code> kan sedan ställas in i steg om 0,1 kHz upp till taket. Sänker du taket begränsas alla bilprofiler till det. Nackdelen med hög PWM (över cirka 20 kHz): motordrivaren slår om oftare per sekund, så omslagsförlusterna ökar och drivaren blir varmare. Omslagsflankerna tar också en större del av varje period, så responsen allra längst ner och allra högst upp på gasen blir mindre linjär. Använd den lägsta frekvensen som känns bra, och kontrollera drivarens temperatur om du går över 20 kHz.</li>
       <li><code>TEST</code>: kör självtestet i 9 steg för OLED, knappar, avtryckare och utgångar.</li>
+    </ul>
+    <h3>HAL-fellogg</h3>
+    <ul>
+      <li><code>INSTALLN -> HARDWARE -> FELLOGG</code> visar hur ofta triggersensorn har fallerat sedan räknarna senast nollställdes.</li>
+      <li>Översta raden visar aktiv sensor. Den markeras med <code>!</code> medan sensorn har fel.</li>
+      <li><code>LASFEL</code>: sensorn slutade svara eller hittades inte vid uppstart.</li>
+      <li><code>FRUSEN</code>: sensorn svarade men slutade mäta.</li>
+      <li><code>LAGAD</code>: kontrollen fick tillbaka sensorn utan omstart.</li>
+      <li><code>UPPSTART</code>: antal uppstarter sedan senaste nollställningen. Kontrollen har ingen klocka, så detta är tidsreferensen, till exempel 3 läsfel på 120 uppstarter.</li>
+      <li><code>ATERSTALL</code> nollställer räknarna efter dubbel bekräftelse.</li>
+      <li>Medan sensorn har fel räknas triggern som släppt, så bilen bromsar som om du släppte. Kontrollen försöker själv få tillbaka sensorn.</li>
     </ul>
     <h3>Uppskattad strömförbrukning (kontrollens elektronik)</h3>
     <table>
@@ -525,23 +536,12 @@ details.doc-fold>:not(summary){margin-top:8px}
     <h2>8. Loggning, WiFi/USB-säkerhetskopia, återställning och OTA</h2>
     <h3>Loggning</h3>
     <ol>
-      <li>Öppna <code>INSTALLN -> LOGGING</code>.</li>
+      <li>Öppna <code>INSTALLN -> TELEMETRI</code>.</li>
       <li><code>START NU</code>/<code>STOPP NU</code>: startar eller stoppar lokal telemetriloggning direkt.</li>
       <li><code>AUTO AV</code>: ställ in tidsgränsen för loggning (1-120 min, standard 30 min).</li>
       <li>Själva loggningen kräver inte WiFi. Du kan ha WiFi avstängt och använda USB/WebSerial senare, eller slå på WiFi separat för att följa loggningen live i webbläsaren.</li>
       <li>Om WiFi redan är aktivt när loggningen startar, förblir WiFi på så länge loggningen pågår.</li>
     </ol>
-    <h3>HAL-fellogg</h3>
-    <ul>
-      <li><code>INSTALLN -> LOGGING -> HAL</code> visar hur ofta triggersensorn har fallerat sedan räknarna senast nollställdes.</li>
-      <li>Översta raden visar aktiv sensor. Den markeras med <code>!</code> medan sensorn har fel.</li>
-      <li><code>LASFEL</code>: sensorn slutade svara eller hittades inte vid uppstart.</li>
-      <li><code>FRUSEN</code>: sensorn svarade men slutade mäta.</li>
-      <li><code>LAGAD</code>: kontrollen fick tillbaka sensorn utan omstart.</li>
-      <li><code>UPPSTART</code>: antal uppstarter sedan senaste nollställningen. Kontrollen har ingen klocka, så detta är tidsreferensen, till exempel 3 läsfel på 120 uppstarter.</li>
-      <li><code>ATERSTALL</code> nollställer räknarna efter dubbel bekräftelse.</li>
-      <li>Medan sensorn har fel räknas triggern som släppt, så bilen bromsar som om du släppte. Kontrollen försöker själv få tillbaka sensorn.</li>
-    </ul>
     <h3>WiFi</h3>
     <ol>
       <li>Öppna <code>INSTALLN -> WIFI</code> för att komma till WiFi-undermenyn.</li>
@@ -668,6 +668,7 @@ details.doc-fold>:not(summary){margin-top:8px}
 |  |  |  `- TILLBAKA
 |  |  |- PWM_F MAX (5/10/20/25 kHz)
 |  |  |- TEST (självtest, 9 steg)
+|  |  |- FELLOGG
 |  |  `- TILLBAKA
 |  |- STATS (PA/AV, standard AV)
 |  |- WIFI
@@ -677,10 +678,9 @@ details.doc-fold>:not(summary){margin-top:8px}
 |  |  |- VISA QR [bara AP]
 |  |  |- AUTO AV (1-120 min, standard 10)
 |  |  `- TILLBAKA
-|  |- LOGGING
+|  |- TELEMETRI
 |  |  |- START/STOPP NU
 |  |  |- AUTO AV (1-120 min, standard 30)
-|  |  |- HAL
 |  |  `- TILLBAKA
 |  |- LAS
 |  |  |- MENYVAL (PA/AV, standard AV)
