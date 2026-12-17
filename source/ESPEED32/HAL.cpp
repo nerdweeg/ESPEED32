@@ -7,6 +7,9 @@
 #include "tle493d.h"
 #include <math.h>
 #include <esp_system.h>
+#include <esp_rom_gpio.h>
+#include <hal/gpio_ll.h>
+#include <soc/gpio_sig_map.h>
 #include <Preferences.h>
 
 static constexpr int BOOT_SOUND_NOTE_MS = 20;
@@ -47,6 +50,24 @@ static const char* HAL_GetResetReasonName(esp_reset_reason_t reason) {
   }
 }
 
+/* Take one half-bridge pin away from LEDC and drive it low. Register writes and
+ * ROM code only, so it is safe in panic context. */
+static void HAL_ForcePinLow(uint32_t pin) {
+  gpio_ll_set_level(&GPIO, pin, 0);
+  esp_rom_gpio_connect_out_signal(pin, SIG_GPIO_OUT_IDX, false, false);
+  gpio_ll_output_enable(&GPIO, pin);
+}
+
+/* LEDC keeps generating the last duty after the CPU has crashed, and writing the
+ * core dump to flash can take seconds. INH low makes the half bridge tri-state,
+ * so the car coasts until the restart. */
+static void HAL_MotorOffOnPanic(arduino_panic_info_t* info, void* arg) {
+  (void)info;
+  (void)arg;
+  HAL_ForcePinLow(HB_INH_PIN);
+  HAL_ForcePinLow(HB_IN_PIN);
+}
+
 /**
  * @brief Initialize hardware components
  * @details Sets up serial communication, I2C, and PWM channels
@@ -75,6 +96,8 @@ void HAL_InitHW() {
   /* Initialize I2C, detect the TLE493D sensor and start its runtime recovery */
   TLE493D_Begin();
 #endif
+
+  set_arduino_panic_handler(HAL_MotorOffOnPanic, nullptr);
 
   /* Configure motor control PWM channels */
   ledcAttachChannel(HB_IN_PIN, PWM_FREQ_DEFAULT * 100, THR_PWM_RES_BIT, THR_IN_PWM_CHAN);
