@@ -643,6 +643,14 @@ void setLastEncoderInteraction(uint32_t interactionMs) {
   g_lastEncoderInteraction = interactionMs;
 }
 
+uint32_t encoderIdleMs() {
+  /* Task2 refreshes the timestamp from the other core while driving. Read it
+   * before millis(): the other order can see a timestamp newer than "now",
+   * and the unsigned result wraps to a huge idle time. */
+  uint32_t last = g_lastEncoderInteraction;
+  return millis() - last;
+}
+
 void setInSettingsMenu(bool active) {
   g_inSettingsMenu = active;
 }
@@ -1372,7 +1380,7 @@ void Task1code(void *pvParameters) {
         if (encoderShortClick)
         {
           /* If screensaver is active (timeout exceeded), just wake up - don't process menu action */
-          if (g_storedVar.screensaverTimeout > 0 && millis() - g_lastEncoderInteraction > (g_storedVar.screensaverTimeout * 1000UL)) {
+          if (g_storedVar.screensaverTimeout > 0 && encoderIdleMs() > (g_storedVar.screensaverTimeout * 1000UL)) {
             g_lastEncoderInteraction = millis();  /* Wake from screensaver */
           } else {
             menuState = rotary_onButtonClick(menuState);  /* This function is called if the encoder is pressed

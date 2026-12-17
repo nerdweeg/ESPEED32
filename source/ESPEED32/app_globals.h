@@ -57,6 +57,7 @@ void requestEscapeToMain();
 bool isEscapeToMainRequested();
 void setInSettingsMenu(bool active);
 void setLastEncoderInteraction(uint32_t interactionMs);
+uint32_t encoderIdleMs();  /* Time since the last input; use this instead of subtracting by hand */
 uint8_t getMainMenuSelector();
 uint8_t getMainMenuItemsCount();
 bool isSettingsLocked();

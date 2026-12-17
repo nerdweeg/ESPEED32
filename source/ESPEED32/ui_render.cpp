@@ -542,7 +542,7 @@ void printMainMenu(MenuState_enum currMenuState)
     obdFill(&g_obd, OBD_WHITE, 1);
   }
 
-  if (g_storedVar.screensaverTimeout > 0 && millis() - g_lastEncoderInteraction > (g_storedVar.screensaverTimeout * 1000UL))
+  if (g_storedVar.screensaverTimeout > 0 && encoderIdleMs() > (g_storedVar.screensaverTimeout * 1000UL))
   {
     /* Timeout reached with no active controls - show screensaver */
     if (!screensaverActive && g_escVar.trigger_norm == 0) {
@@ -553,14 +553,14 @@ void printMainMenu(MenuState_enum currMenuState)
     /* Auto power save: triggers after screensaverTimeout + powerSaveTimeout min of inactivity.
      * Uses g_lastEncoderInteraction so encoder noise cannot reset the timer. */
     if (g_storedVar.powerSaveTimeout > 0 &&
-        millis() - g_lastEncoderInteraction > (g_storedVar.screensaverTimeout * 1000UL) + ((uint32_t)g_storedVar.powerSaveTimeout * 60000UL)) {
+        encoderIdleMs() > (g_storedVar.screensaverTimeout * 1000UL) + ((uint32_t)g_storedVar.powerSaveTimeout * 60000UL)) {
       showPowerSave(g_lastEncoderInteraction);
       g_lastEncoderInteraction = millis();  /* Restart timers after waking from soft sleep */
       screensaverActive = false;
     }
     /* Auto deep sleep: triggers after screensaverTimeout + deepSleepTimeout of inactivity. */
     if (g_storedVar.deepSleepTimeout > 0 &&
-        millis() - g_lastEncoderInteraction > (g_storedVar.screensaverTimeout * 1000UL) + ((uint32_t)g_storedVar.deepSleepTimeout * 60000UL)) {
+        encoderIdleMs() > (g_storedVar.screensaverTimeout * 1000UL) + ((uint32_t)g_storedVar.deepSleepTimeout * 60000UL)) {
       showDeepSleep();  /* Never returns */
     }
     /* Screensaver is active - don't draw menu.
