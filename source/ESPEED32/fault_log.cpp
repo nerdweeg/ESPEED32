@@ -103,6 +103,10 @@ bool faultLogLastCrash(FaultLogCrash* crash) {
   if (ok) {
     snprintf(crash->task, sizeof(crash->task), "%.15s", summary->exc_task);
     crash->pc = summary->exc_pc;
+    snprintf(crash->elfSha, sizeof(crash->elfSha), "%.*s",
+             (int)min(sizeof(crash->elfSha) - 1, sizeof(summary->app_elf_sha256)), (const char*)summary->app_elf_sha256);
+    crash->backtraceDepth = (uint8_t)min(summary->exc_bt_info.depth, (uint32_t)16);
+    memcpy(crash->backtrace, summary->exc_bt_info.bt, sizeof(crash->backtrace));
   }
   free(summary);
   return ok;

@@ -33,6 +33,9 @@ void faultLogReset();                          /* Zero every counter and drop th
 struct FaultLogCrash {
   char task[16];
   uint32_t pc;
+  char elfSha[17];         /* Start of the ELF SHA-256 of the build that crashed */
+  uint32_t backtrace[16];
+  uint8_t backtraceDepth;
 };
 bool faultLogLastCrash(FaultLogCrash* crash);  /* False when no valid core dump is stored. Reads flash: not for redraw loops */
 

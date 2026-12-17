@@ -33,7 +33,7 @@ static constexpr int BOOT_SOUND_NOTE_MS = 20;
 /*                                            Function Implementations                                              */
 /*********************************************************************************************************************/
 
-static const char* HAL_GetResetReasonName(esp_reset_reason_t reason) {
+const char* HAL_GetResetReasonName(esp_reset_reason_t reason) {
   switch (reason) {
     case ESP_RST_UNKNOWN:   return "UNKNOWN";
     case ESP_RST_POWERON:   return "POWERON";
