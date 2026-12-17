@@ -315,17 +315,45 @@
       <li><code>TROUBLESHOOT</code>: fault log, status pages and self-test. See Troubleshooting below.</li>
     </ul>
     <h3>Troubleshooting</h3>
+    <p><code>SETTINGS -> HARDWARE -> TROUBLESHOOT</code> helps you find out why the controller restarted or stopped. The counters are kept when the power is off.</p>
+    <table>
+      <thead>
+        <tr><th>Page</th><th>Row</th><th>What it means</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><code>RESTARTS</code></td><td><code>STARTS</code></td><td>All starts since the last reset of the log.</td></tr>
+        <tr><td><code>RESTARTS</code></td><td><code>SWITCHED ON</code></td><td>Normal starts with the power switch. If this grows without you switching it on, the controller is losing power.</td></tr>
+        <tr><td><code>RESTARTS</code></td><td><code>LOW VOLTAGE</code></td><td>The supply voltage dropped too low and the controller restarted. Check power supply, battery, cable and track contact.</td></tr>
+        <tr><td><code>RESTARTS</code></td><td><code>CRASHED</code></td><td>An error in the firmware made the controller restart.</td></tr>
+        <tr><td><code>RESTARTS</code></td><td><code>FROZE</code></td><td>The firmware froze, and the controller noticed and restarted by itself.</td></tr>
+        <tr><td><code>CRASH/FREEZE</code></td><td><code>MENU FROZE</code></td><td>The menu stood still for 10 seconds without a restart. The car can still work.</td></tr>
+        <tr><td><code>CRASH/FREEZE</code></td><td><code>MOTOR FROZE</code></td><td>The motor control stood still for 10 seconds without a restart. The trigger does not work then.</td></tr>
+        <tr><td><code>CRASH/FREEZE</code></td><td><code>LAST CRASH</code></td><td>The part that crashed (menu, motor, WiFi) and an address for the developers.</td></tr>
+        <tr><td><code>DISPLAY</code></td><td><code>LOST</code></td><td>Times the display stopped answering. The picture can look normal but no longer changes.</td></tr>
+        <tr><td><code>DISPLAY</code></td><td><code>RECOVERED</code></td><td>Times the controller got the display working again by itself.</td></tr>
+        <tr><td><code>SENSOR</code></td><td><code>READ ERRORS</code></td><td>Times the trigger sensor stopped answering, or was not found at start.</td></tr>
+        <tr><td><code>SENSOR</code></td><td><code>STUCK</code></td><td>Times the sensor answered but kept sending the same reading.</td></tr>
+        <tr><td><code>SENSOR</code></td><td><code>RECOVERED</code></td><td>Times the controller got the sensor working again by itself.</td></tr>
+        <tr><td><code>SYSTEM</code></td><td><code>TIME ON</code></td><td>Time since the controller was switched on.</td></tr>
+        <tr><td><code>SYSTEM</code></td><td><code>LOWEST V</code></td><td>Lowest input voltage since start. It shows 0 V if the track has been without power.</td></tr>
+        <tr><td><code>SYSTEM</code></td><td><code>MOTOR WAIT</code></td><td>Longest wait between two motor updates since start. Normal is about 0.5 ms. Saving settings gives a short peak.</td></tr>
+        <tr><td><code>SYSTEM</code></td><td><code>LOWEST MEM</code></td><td>Lowest free memory since start.</td></tr>
+      </tbody>
+    </table>
     <ul>
-      <li><code>SETTINGS -> HARDWARE -> TROUBLESHOOT</code> shows why the controller has restarted or stopped. The log survives a power cycle. The rows inside the pages are English in every language.</li>
-      <li><code>RESTARTS</code>: boots since the last reset, and how many came from power-on, brownout (supply voltage too low), crash and watchdog. Restarts the controller does itself, for example after an update, only count as boots.</li>
-      <li><code>CRASH</code>: the task and address of the last crash. <code>UI HUNG</code> and <code>MOTOR HUNG</code> count how often the menu or the motor control stopped running for 10 seconds without a restart.</li>
-      <li><code>DISPLAY</code>: how often the display stopped answering, and how often the controller brought it back.</li>
-      <li><code>SENSOR</code>: trigger sensor type and status. <code>READ ERR</code>: the sensor stopped answering, or was not found at boot. <code>FROZEN</code>: it answered but stopped measuring. <code>RECOVERED</code>: brought back without a restart.</li>
-      <li><code>SYSTEM</code>: uptime, lowest input voltage, longest control cycle, and lowest free memory since boot.</li>
       <li><code>TEST</code>: runs the 9-step self-test for OLED, buttons, trigger, and outputs.</li>
-      <li>The control panel (WiFi) has a <code>Troubleshooting</code> section that downloads the fault log as a file, with more detail than the display. If the menu cannot be used, hold the brake button for 5 seconds at power-on to start WiFi. The crash dump is for developers and can contain your WiFi password.</li>
       <li><code>RESET</code> zeroes the counters and deletes the stored crash after a double confirmation. Release the trigger first, otherwise the crash is kept.</li>
       <li>While the sensor is faulted, the trigger is treated as released, so the car brakes as if you let go. The controller tries to bring the sensor and the display back by itself.</li>
+    </ul>
+    <h3>If the controller freezes</h3>
+    <ol>
+      <li>Reset the log first, and count how many times you switch the controller on.</li>
+      <li>When it freezes, leave it on for at least 15 seconds so the fault can be stored. Then switch it off and on.</li>
+      <li>Open the pages above, or download the fault log from <code>Troubleshooting</code> in the control panel (WiFi).</li>
+      <li>If no counter but <code>SWITCHED ON</code> has grown, the whole controller stopped or lost power. The firmware cannot see the difference. Check power supply, battery and soldering.</li>
+    </ol>
+    <ul>
+      <li>The control panel (WiFi) has a <code>Troubleshooting</code> section that downloads the fault log as a file, with more detail than the display. If the menu cannot be used, hold the brake button for 5 seconds at power-on to start WiFi. The crash dump is for developers and can contain your WiFi password.</li>
     </ul>
     <h3>Estimated current draw (controller electronics)</h3>
     <table>
@@ -508,7 +536,7 @@
 |  |  |- PWM_F MAX (5/10/20/25 kHz)
 |  |  |- TROUBLESHOOT
 |  |  |  |- RESTARTS
-|  |  |  |- CRASH
+|  |  |  |- CRASH/FREEZE
 |  |  |  |- DISPLAY
 |  |  |  |- SENSOR
 |  |  |  |- SYSTEM

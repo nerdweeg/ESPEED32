@@ -314,17 +314,45 @@
       <li><code>DIAGNOSTICO</code>: registo de falhas, paginas de estado e auto-teste. Ver Diagnostico de falhas abaixo.</li>
     </ul>
     <h3>Diagnostico de falhas</h3>
+    <p><code>SETTINGS -&gt; HARDWARE -&gt; DIAGNOSTICO</code> ajuda a perceber porque o controlador reiniciou ou parou. Os contadores mantem-se com a alimentacao desligada.</p>
+    <table>
+      <thead>
+        <tr><th>Pagina</th><th>Linha</th><th>O que significa</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><code>REINICIOS</code></td><td><code>ARRANQUES</code></td><td>Todos os arranques desde o ultimo reset do registo.</td></tr>
+        <tr><td><code>REINICIOS</code></td><td><code>LIGADO</code></td><td>Arranques normais com o interruptor. Se aumentar sem o ligar, o controlador esta a perder a alimentacao.</td></tr>
+        <tr><td><code>REINICIOS</code></td><td><code>TENSAO BAIXA</code></td><td>A tensao desceu demasiado e o controlador reiniciou. Verifique a fonte, a bateria, o cabo e o contacto com a pista.</td></tr>
+        <tr><td><code>REINICIOS</code></td><td><code>FALHA</code></td><td>Um erro do firmware fez o controlador reiniciar.</td></tr>
+        <tr><td><code>REINICIOS</code></td><td><code>BLOQUEADO</code></td><td>O firmware bloqueou, e o controlador detetou-o e reiniciou sozinho.</td></tr>
+        <tr><td><code>FALHA/BLOQUEIO</code></td><td><code>MENU BLOQ.</code></td><td>O menu esteve parado 10 segundos sem reiniciar. O carro pode continuar a funcionar.</td></tr>
+        <tr><td><code>FALHA/BLOQUEIO</code></td><td><code>MOTOR BLOQ.</code></td><td>O controlo do motor esteve parado 10 segundos sem reiniciar. O gatilho nao funciona nesse caso.</td></tr>
+        <tr><td><code>FALHA/BLOQUEIO</code></td><td><code>ULTIMA FALHA</code></td><td>A parte que falhou (menu, motor, WiFi) e um endereco para os programadores.</td></tr>
+        <tr><td><code>ECRA</code></td><td><code>PERDIDO</code></td><td>Vezes que o ecra deixou de responder. A imagem pode parecer normal, mas ja nao muda.</td></tr>
+        <tr><td><code>ECRA</code></td><td><code>RECUPERADO</code></td><td>Vezes que o controlador recuperou o ecra sozinho.</td></tr>
+        <tr><td><code>SENSOR</code></td><td><code>ERR. LEITURA</code></td><td>Vezes que o sensor do gatilho deixou de responder ou nao foi encontrado no arranque.</td></tr>
+        <tr><td><code>SENSOR</code></td><td><code>PRESO</code></td><td>Vezes que o sensor respondia mas enviava sempre a mesma leitura.</td></tr>
+        <tr><td><code>SENSOR</code></td><td><code>RECUPERADO</code></td><td>Vezes que o controlador recuperou o sensor sozinho.</td></tr>
+        <tr><td><code>SISTEMA</code></td><td><code>TEMPO</code></td><td>Tempo desde que o controlador foi ligado.</td></tr>
+        <tr><td><code>SISTEMA</code></td><td><code>V MINIMA</code></td><td>Tensao de entrada minima desde o arranque. Mostra 0 V se a pista esteve sem corrente.</td></tr>
+        <tr><td><code>SISTEMA</code></td><td><code>PAUSA MOT.</code></td><td>Maior espera entre duas atualizacoes do motor desde o arranque. O normal e cerca de 0,5 ms. Guardar definicoes causa um pico curto.</td></tr>
+        <tr><td><code>SISTEMA</code></td><td><code>MEM. MIN.</code></td><td>Memoria livre minima desde o arranque.</td></tr>
+      </tbody>
+    </table>
     <ul>
-      <li><code>SETTINGS -&gt; HARDWARE -&gt; DIAGNOSTICO</code> mostra porque o controlador reiniciou ou parou. O registo mantem-se depois de desligar. As linhas nas paginas estao em ingles em todos os idiomas.</li>
-      <li><code>REINICIOS</code>: arranques desde o ultimo reset (<code>BOOTS</code>) e quantos vieram de ligar a alimentacao (<code>POWER ON</code>), tensao demasiado baixa (<code>BROWNOUT</code>), falha do firmware (<code>CRASH</code>) e <code>WATCHDOG</code>. Os reinicios feitos pelo proprio controlador, por exemplo apos uma atualizacao, contam apenas como arranque.</li>
-      <li><code>FALHA</code>: tarefa e endereco da ultima falha do firmware. <code>UI HUNG</code> e <code>MOTOR HUNG</code> contam quantas vezes o menu ou o controlo do motor pararam 10 segundos sem reiniciar.</li>
-      <li><code>ECRA</code>: quantas vezes o ecra deixou de responder e quantas vezes o controlador o recuperou.</li>
-      <li><code>SENSOR</code>: tipo e estado do sensor do gatilho. <code>READ ERR</code>: o sensor deixou de responder ou nao foi encontrado no arranque. <code>FROZEN</code>: respondia mas deixou de medir. <code>RECOVERED</code>: recuperado sem reiniciar.</li>
-      <li><code>SISTEMA</code>: tempo ligado, tensao de entrada minima, ciclo de controlo mais longo e memoria livre minima desde o arranque.</li>
       <li><code>TESTE</code>: executa o auto-teste de 9 passos para OLED, botoes, gatilho e outputs.</li>
-      <li>O painel de controlo (WiFi) tem uma seccao <code>Troubleshooting</code> que descarrega o registo de falhas como ficheiro, com mais detalhe do que o ecra. Se nao for possivel usar o menu, mantenha o botao do travao premido 5 segundos ao ligar para iniciar o WiFi. O crash dump e para programadores e pode conter a sua palavra-passe WiFi.</li>
       <li><code>RESET</code> poe os contadores a zero e apaga a falha guardada apos uma dupla confirmacao. Solte primeiro o gatilho, senao a falha fica guardada.</li>
       <li>Enquanto o sensor estiver em falha, o gatilho e tratado como solto e o carro trava como se o largasse. O controlador tenta recuperar o sensor e o ecra sozinho.</li>
+    </ul>
+    <h3>Se o controlador bloquear</h3>
+    <ol>
+      <li>Faca primeiro reset ao registo e conte quantas vezes liga o controlador.</li>
+      <li>Quando bloquear, deixe-o ligado pelo menos 15 segundos para a falha ser guardada. Depois desligue e volte a ligar.</li>
+      <li>Abra as paginas acima, ou descarregue o registo em <code>Troubleshooting</code> no painel de controlo (WiFi).</li>
+      <li>Se so <code>LIGADO</code> aumentou, todo o controlador parou ou perdeu a alimentacao. O firmware nao consegue distinguir. Verifique a fonte, a bateria e as soldaduras.</li>
+    </ol>
+    <ul>
+      <li>O painel de controlo (WiFi) tem uma seccao <code>Troubleshooting</code> que descarrega o registo de falhas como ficheiro, com mais detalhe do que o ecra. Se nao for possivel usar o menu, mantenha o botao do travao premido 5 segundos ao ligar para iniciar o WiFi. O crash dump e para programadores e pode conter a sua palavra-passe WiFi.</li>
     </ul>
     <h3>Consumo estimado de corrente (eletronica do controlador)</h3>
     <table>
@@ -507,7 +535,7 @@
 |  |  |- PWM_F MAX (5/10/20/25 kHz)
 |  |  |- DIAGNOSTICO
 |  |  |  |- REINICIOS
-|  |  |  |- FALHA
+|  |  |  |- FALHA/BLOQUEIO
 |  |  |  |- ECRA
 |  |  |  |- SENSOR
 |  |  |  |- SISTEMA

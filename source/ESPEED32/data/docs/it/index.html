@@ -465,17 +465,45 @@ details.doc-fold>:not(summary){margin-top:8px}
       <li><code>DIAGNOSTICA</code>: registro guasti, pagine di stato e self-test. Vedi Diagnostica sotto.</li>
     </ul>
     <h3>Diagnostica</h3>
+    <p><code>SETTINGS -> HARDWARE -> DIAGNOSTICA</code> aiuta a capire perche il controller si e riavviato o fermato. I contatori restano anche a controller spento.</p>
+    <table>
+      <thead>
+        <tr><th>Pagina</th><th>Riga</th><th>Significato</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><code>RIAVVII</code></td><td><code>AVVII</code></td><td>Tutti gli avvii dall'ultimo azzeramento.</td></tr>
+        <tr><td><code>RIAVVII</code></td><td><code>ACCESO</code></td><td>Avvii normali con l'interruttore. Se aumenta senza che tu lo accenda, il controller perde l'alimentazione.</td></tr>
+        <tr><td><code>RIAVVII</code></td><td><code>TENS. BASSA</code></td><td>La tensione e scesa troppo e il controller si e riavviato. Controlla alimentatore, batteria, cavo e contatto con la pista.</td></tr>
+        <tr><td><code>RIAVVII</code></td><td><code>CRASH</code></td><td>Un errore del firmware ha riavviato il controller.</td></tr>
+        <tr><td><code>RIAVVII</code></td><td><code>BLOCCATO</code></td><td>Il firmware si e bloccato, e il controller se ne e accorto e si e riavviato da solo.</td></tr>
+        <tr><td><code>CRASH/BLOCCO</code></td><td><code>MENU BLOCC.</code></td><td>Il menu e rimasto fermo 10 secondi senza riavvio. L'auto puo ancora funzionare.</td></tr>
+        <tr><td><code>CRASH/BLOCCO</code></td><td><code>MOTORE BLOC.</code></td><td>Il controllo motore e rimasto fermo 10 secondi senza riavvio. In quel caso il grilletto non funziona.</td></tr>
+        <tr><td><code>CRASH/BLOCCO</code></td><td><code>ULTIMO CRASH</code></td><td>La parte andata in crash (menu, motore, WiFi) e un indirizzo per gli sviluppatori.</td></tr>
+        <tr><td><code>DISPLAY</code></td><td><code>PERSO</code></td><td>Quante volte il display ha smesso di rispondere. L'immagine puo sembrare normale ma non cambia piu.</td></tr>
+        <tr><td><code>DISPLAY</code></td><td><code>RIPRISTINATO</code></td><td>Quante volte il controller ha ripristinato il display da solo.</td></tr>
+        <tr><td><code>SENSORE</code></td><td><code>ERR. LETTURA</code></td><td>Quante volte il sensore del grilletto ha smesso di rispondere o non e stato trovato all'avvio.</td></tr>
+        <tr><td><code>SENSORE</code></td><td><code>BLOCCATO</code></td><td>Quante volte il sensore rispondeva ma inviava sempre la stessa misura.</td></tr>
+        <tr><td><code>SENSORE</code></td><td><code>RIPRISTINATO</code></td><td>Quante volte il controller ha ripristinato il sensore da solo.</td></tr>
+        <tr><td><code>SISTEMA</code></td><td><code>ACCESO</code></td><td>Tempo dall'accensione.</td></tr>
+        <tr><td><code>SISTEMA</code></td><td><code>V MINIMA</code></td><td>Tensione di ingresso minima dall'avvio. Mostra 0 V se la pista e rimasta senza corrente.</td></tr>
+        <tr><td><code>SISTEMA</code></td><td><code>PAUSA MOT.</code></td><td>Attesa piu lunga tra due aggiornamenti del motore dall'avvio. Il valore normale e circa 0,5 ms. Il salvataggio crea un breve picco.</td></tr>
+        <tr><td><code>SISTEMA</code></td><td><code>MEM. MIN.</code></td><td>Memoria libera minima dall'avvio.</td></tr>
+      </tbody>
+    </table>
     <ul>
-      <li><code>SETTINGS -> HARDWARE -> DIAGNOSTICA</code> mostra perche il controller si e riavviato o fermato. Il registro resta anche dopo lo spegnimento. Le righe nelle pagine sono in inglese in tutte le lingue.</li>
-      <li><code>RIAVVII</code>: avvii dall'ultimo azzeramento (<code>BOOTS</code>) e quanti sono dovuti ad accensione (<code>POWER ON</code>), tensione troppo bassa (<code>BROWNOUT</code>), crash (<code>CRASH</code>) e <code>WATCHDOG</code>. I riavvii fatti dal controller stesso, per esempio dopo un aggiornamento, contano solo come avvio.</li>
-      <li><code>CRASH</code>: task e indirizzo dell'ultimo crash. <code>UI HUNG</code> e <code>MOTOR HUNG</code> contano quante volte il menu o il controllo motore si sono fermati per 10 secondi senza riavvio.</li>
-      <li><code>DISPLAY</code>: quante volte il display ha smesso di rispondere e quante volte il controller lo ha ripristinato.</li>
-      <li><code>SENSORE</code>: tipo e stato del sensore del grilletto. <code>READ ERR</code>: il sensore ha smesso di rispondere o non e stato trovato all'avvio. <code>FROZEN</code>: rispondeva ma ha smesso di misurare. <code>RECOVERED</code>: ripristinato senza riavvio.</li>
-      <li><code>SISTEMA</code>: tempo di accensione, tensione di ingresso minima, ciclo di controllo piu lungo e memoria libera minima dall'avvio.</li>
       <li><code>TEST</code>: avvia il self-test a 9 passi per OLED, pulsanti, trigger e uscite.</li>
-      <li>Il pannello di controllo (WiFi) ha una sezione <code>Troubleshooting</code> che scarica il registro guasti come file, con piu dettagli del display. Se il menu non e utilizzabile, tieni premuto il pulsante freno per 5 secondi all'accensione per avviare il WiFi. Il crash dump e per gli sviluppatori e puo contenere la tua password WiFi.</li>
       <li><code>RESET</code> azzera i contatori e cancella il crash salvato dopo una doppia conferma. Rilascia prima il grilletto, altrimenti il crash resta salvato.</li>
       <li>Mentre il sensore e in errore, il grilletto e considerato rilasciato e l'auto frena come se lo lasciassi. Il controller prova da solo a ripristinare il sensore e il display.</li>
+    </ul>
+    <h3>Se il controller si blocca</h3>
+    <ol>
+      <li>Azzera prima il registro e conta quante volte accendi il controller.</li>
+      <li>Quando si blocca, lascialo acceso almeno 15 secondi per salvare il guasto. Poi spegnilo e riaccendilo.</li>
+      <li>Apri le pagine sopra, o scarica il registro da <code>Troubleshooting</code> nel pannello di controllo (WiFi).</li>
+      <li>Se e aumentato solo <code>ACCESO</code>, l'intero controller si e fermato o ha perso l'alimentazione. Il firmware non puo distinguerlo. Controlla alimentatore, batteria e saldature.</li>
+    </ol>
+    <ul>
+      <li>Il pannello di controllo (WiFi) ha una sezione <code>Troubleshooting</code> che scarica il registro guasti come file, con piu dettagli del display. Se il menu non e utilizzabile, tieni premuto il pulsante freno per 5 secondi all'accensione per avviare il WiFi. Il crash dump e per gli sviluppatori e puo contenere la tua password WiFi.</li>
     </ul>
     <h3>Consumo stimato (elettronica controller)</h3>
     <table>
@@ -658,7 +686,7 @@ details.doc-fold>:not(summary){margin-top:8px}
 |  |  |- PWM_F MAX (5/10/20/25 kHz)
 |  |  |- DIAGNOSTICA
 |  |  |  |- RIAVVII
-|  |  |  |- CRASH
+|  |  |  |- CRASH/BLOCCO
 |  |  |  |- DISPLAY
 |  |  |  |- SENSORE
 |  |  |  |- SISTEMA

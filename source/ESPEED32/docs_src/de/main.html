@@ -313,17 +313,45 @@
       <li><code>DIAGNOSE</code>: Fehlerprotokoll, Statusseiten und Selbsttest. Siehe Fehlersuche unten.</li>
     </ul>
     <h3>Fehlersuche</h3>
+    <p><code>SETTINGS -> HARDWARE -> DIAGNOSE</code> hilft herauszufinden, warum der Controller neu gestartet oder stehen geblieben ist. Die Zaehler bleiben nach dem Ausschalten erhalten.</p>
+    <table>
+      <thead>
+        <tr><th>Seite</th><th>Zeile</th><th>Bedeutung</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><code>NEUSTARTS</code></td><td><code>STARTS</code></td><td>Alle Starts seit dem letzten Zuruecksetzen.</td></tr>
+        <tr><td><code>NEUSTARTS</code></td><td><code>STROM AN</code></td><td>Normale Starts mit dem Schalter. Steigt der Wert ohne Einschalten, verliert der Controller die Stromversorgung.</td></tr>
+        <tr><td><code>NEUSTARTS</code></td><td><code>UNTERSPANN.</code></td><td>Die Spannung fiel zu tief und der Controller startete neu. Netzteil, Akku, Kabel und Bahnkontakt pruefen.</td></tr>
+        <tr><td><code>NEUSTARTS</code></td><td><code>ABGESTUERZT</code></td><td>Ein Fehler in der Firmware loeste einen Neustart aus.</td></tr>
+        <tr><td><code>NEUSTARTS</code></td><td><code>EINGEFROREN</code></td><td>Die Firmware fror ein, und der Controller startete von selbst neu.</td></tr>
+        <tr><td><code>ABSTURZ</code></td><td><code>MENUE FROR</code></td><td>Das Menue stand 10 Sekunden still, ohne Neustart. Das Auto kann weiter funktionieren.</td></tr>
+        <tr><td><code>ABSTURZ</code></td><td><code>MOTOR FROR</code></td><td>Die Motorsteuerung stand 10 Sekunden still, ohne Neustart. Der Trigger funktioniert dann nicht.</td></tr>
+        <tr><td><code>ABSTURZ</code></td><td><code>LETZTER ABST.</code></td><td>Der abgestuerzte Teil (Menue, Motor, WiFi) und eine Adresse fuer die Entwickler.</td></tr>
+        <tr><td><code>DISPLAY</code></td><td><code>VERLOREN</code></td><td>Wie oft das Display nicht mehr geantwortet hat. Das Bild kann normal aussehen, aendert sich aber nicht mehr.</td></tr>
+        <tr><td><code>DISPLAY</code></td><td><code>BEHOBEN</code></td><td>Wie oft der Controller das Display selbst wieder in Gang gebracht hat.</td></tr>
+        <tr><td><code>SENSOR</code></td><td><code>LESEFEHLER</code></td><td>Wie oft der Triggersensor nicht mehr geantwortet hat oder beim Start nicht gefunden wurde.</td></tr>
+        <tr><td><code>SENSOR</code></td><td><code>HAENGT FEST</code></td><td>Wie oft der Sensor geantwortet, aber immer denselben Wert gesendet hat.</td></tr>
+        <tr><td><code>SENSOR</code></td><td><code>BEHOBEN</code></td><td>Wie oft der Controller den Sensor selbst wieder in Gang gebracht hat.</td></tr>
+        <tr><td><code>SYSTEM</code></td><td><code>LAUFZ.</code></td><td>Zeit seit dem Einschalten.</td></tr>
+        <tr><td><code>SYSTEM</code></td><td><code>V MINIMUM</code></td><td>Niedrigste Eingangsspannung seit dem Start. Zeigt 0 V, wenn die Bahn stromlos war.</td></tr>
+        <tr><td><code>SYSTEM</code></td><td><code>MOTORPAUSE</code></td><td>Laengste Wartezeit zwischen zwei Motor-Updates seit dem Start. Normal sind etwa 0,5 ms. Beim Speichern entsteht eine kurze Spitze.</td></tr>
+        <tr><td><code>SYSTEM</code></td><td><code>SPEICHER</code></td><td>Geringster freier Speicher seit dem Start.</td></tr>
+      </tbody>
+    </table>
     <ul>
-      <li><code>SETTINGS -> HARDWARE -> DIAGNOSE</code> zeigt, warum der Controller neu gestartet oder stehen geblieben ist. Das Protokoll bleibt nach dem Ausschalten erhalten. Die Zeilen auf den Seiten sind in allen Sprachen englisch.</li>
-      <li><code>NEUSTARTS</code>: Starts seit dem letzten Zuruecksetzen (<code>BOOTS</code>) und wie viele durch Einschalten (<code>POWER ON</code>), zu niedrige Spannung (<code>BROWNOUT</code>), Absturz (<code>CRASH</code>) und <code>WATCHDOG</code> kamen. Neustarts, die der Controller selbst ausloest, zum Beispiel nach einem Update, zaehlen nur als Start.</li>
-      <li><code>ABSTURZ</code>: Task und Adresse des letzten Absturzes. <code>UI HUNG</code> und <code>MOTOR HUNG</code> zaehlen, wie oft das Menue oder die Motorsteuerung 10 Sekunden ohne Neustart stillstand.</li>
-      <li><code>DISPLAY</code>: wie oft das Display nicht mehr geantwortet hat und wie oft der Controller es wiederhergestellt hat.</li>
-      <li><code>SENSOR</code>: Typ und Status des Triggersensors. <code>READ ERR</code>: der Sensor hat nicht mehr geantwortet oder wurde beim Start nicht gefunden. <code>FROZEN</code>: er hat geantwortet, aber nicht mehr gemessen. <code>RECOVERED</code>: ohne Neustart wiederhergestellt.</li>
-      <li><code>SYSTEM</code>: Laufzeit, niedrigste Eingangsspannung, laengster Regelzyklus und geringster freier Speicher seit dem Start.</li>
       <li><code>TEST</code>: startet den 9-Schritt-Selbsttest fuer OLED, Taster, Trigger und Ausgaenge.</li>
-      <li>Das Control Panel (WiFi) hat einen Bereich <code>Troubleshooting</code>, der das Fehlerprotokoll als Datei herunterlaedt, mit mehr Details als das Display. Wenn das Menue nicht bedienbar ist, beim Einschalten die Bremstaste 5 Sekunden halten, um WiFi zu starten. Der Crash Dump ist fuer Entwickler und kann dein WiFi-Passwort enthalten.</li>
       <li><code>RESET</code> setzt die Zaehler nach doppelter Bestaetigung auf null und loescht den gespeicherten Absturz. Trigger vorher loslassen, sonst bleibt der Absturz gespeichert.</li>
       <li>Solange der Sensor gestoert ist, gilt der Trigger als losgelassen, und das Auto bremst wie beim Loslassen. Der Controller versucht selbst, Sensor und Display wiederherzustellen.</li>
+    </ul>
+    <h3>Wenn der Controller einfriert</h3>
+    <ol>
+      <li>Zuerst das Protokoll zuruecksetzen und zaehlen, wie oft du den Controller einschaltest.</li>
+      <li>Wenn er einfriert, mindestens 15 Sekunden eingeschaltet lassen, damit der Fehler gespeichert wird. Dann aus- und einschalten.</li>
+      <li>Die Seiten oben oeffnen oder das Fehlerprotokoll unter <code>Troubleshooting</code> im Control Panel (WiFi) herunterladen.</li>
+      <li>Ist nur <code>STROM AN</code> gestiegen, blieb der ganze Controller stehen oder verlor die Stromversorgung. Die Firmware kann das nicht unterscheiden. Netzteil, Akku und Loetstellen pruefen.</li>
+    </ol>
+    <ul>
+      <li>Das Control Panel (WiFi) hat einen Bereich <code>Troubleshooting</code>, der das Fehlerprotokoll als Datei herunterlaedt, mit mehr Details als das Display. Wenn das Menue nicht bedienbar ist, beim Einschalten die Bremstaste 5 Sekunden halten, um WiFi zu starten. Der Crash Dump ist fuer Entwickler und kann dein WiFi-Passwort enthalten.</li>
     </ul>
     <h3>Geschaetzter Stromverbrauch (Controller-Elektronik)</h3>
     <table>

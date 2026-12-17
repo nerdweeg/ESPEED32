@@ -315,17 +315,45 @@
       <li><code>FELSOK</code>: fellogg, statussidor och självtest. Se Felsökning nedan.</li>
     </ul>
     <h3>Felsökning</h3>
+    <p><code>INSTALLN -> HARDWARE -> FELSOK</code> hjälper dig ta reda på varför kontrollen startade om eller stannade. Räknarna finns kvar när strömmen är av.</p>
+    <table>
+      <thead>
+        <tr><th>Sida</th><th>Rad</th><th>Vad det betyder</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><code>OMSTARTER</code></td><td><code>STARTER</code></td><td>Alla starter sedan loggen senast nollställdes.</td></tr>
+        <tr><td><code>OMSTARTER</code></td><td><code>PASLAGEN</code></td><td>Vanliga starter med strömbrytaren. Ökar talet utan att du slagit på, tappar kontrollen strömmen.</td></tr>
+        <tr><td><code>OMSTARTER</code></td><td><code>LAG SPANNING</code></td><td>Spänningen blev för låg och kontrollen startade om. Kontrollera nätdel, batteri, kabel och kontakt med banan.</td></tr>
+        <tr><td><code>OMSTARTER</code></td><td><code>KRASCHAT</code></td><td>Ett fel i firmwaren fick kontrollen att starta om.</td></tr>
+        <tr><td><code>OMSTARTER</code></td><td><code>FRUSIT</code></td><td>Firmwaren frös, och kontrollen märkte det och startade om själv.</td></tr>
+        <tr><td><code>KRASCH/FRYS</code></td><td><code>MENY FRUSIT</code></td><td>Menyn stod still i 10 sekunder utan omstart. Bilen kan fortfarande fungera.</td></tr>
+        <tr><td><code>KRASCH/FRYS</code></td><td><code>MOTOR FRUSIT</code></td><td>Motorstyrningen stod still i 10 sekunder utan omstart. Då fungerar inte avtryckaren.</td></tr>
+        <tr><td><code>KRASCH/FRYS</code></td><td><code>SENASTE KRASCH</code></td><td>Delen som kraschade (meny, motor, WiFi) och en adress till utvecklarna.</td></tr>
+        <tr><td><code>DISPLAY</code></td><td><code>TAPPAD</code></td><td>Gånger displayen slutade svara. Bilden kan se normal ut men ändras inte längre.</td></tr>
+        <tr><td><code>DISPLAY</code></td><td><code>LAGAD</code></td><td>Gånger kontrollen själv fick igång displayen igen.</td></tr>
+        <tr><td><code>SENSOR</code></td><td><code>LASFEL</code></td><td>Gånger avtryckarsensorn slutade svara eller inte hittades vid start.</td></tr>
+        <tr><td><code>SENSOR</code></td><td><code>FASTNAT</code></td><td>Gånger sensorn svarade men hela tiden skickade samma mätvärde.</td></tr>
+        <tr><td><code>SENSOR</code></td><td><code>LAGAD</code></td><td>Gånger kontrollen själv fick igång sensorn igen.</td></tr>
+        <tr><td><code>SYSTEM</code></td><td><code>TID PA</code></td><td>Tid sedan kontrollen slogs på.</td></tr>
+        <tr><td><code>SYSTEM</code></td><td><code>V LAGST</code></td><td>Lägsta inspänning sedan start. Visar 0 V om banan har varit strömlös.</td></tr>
+        <tr><td><code>SYSTEM</code></td><td><code>MOTORPAUS</code></td><td>Längsta väntan mellan två motoruppdateringar sedan start. Normalt är cirka 0,5 ms. När inställningar sparas blir det en kort topp.</td></tr>
+        <tr><td><code>SYSTEM</code></td><td><code>MIN. MINNE</code></td><td>Minsta lediga minne sedan start.</td></tr>
+      </tbody>
+    </table>
     <ul>
-      <li><code>INSTALLN -> HARDWARE -> FELSOK</code> visar varför kontrollen har startat om eller stannat. Loggen finns kvar när strömmen slås av. Raderna på sidorna är på engelska i alla språk.</li>
-      <li><code>OMSTARTER</code>: uppstarter sedan senaste nollställningen (<code>BOOTS</code>), och hur många som kom av ström på (<code>POWER ON</code>), för låg spänning (<code>BROWNOUT</code>), krasch (<code>CRASH</code>) och <code>WATCHDOG</code>. Omstarter som kontrollen gör själv, till exempel efter en uppdatering, räknas bara som uppstart.</li>
-      <li><code>KRASCH</code>: task och adress för senaste kraschen. <code>UI HUNG</code> och <code>MOTOR HUNG</code> räknar hur ofta menyn eller motorstyrningen har stått still i 10 sekunder utan omstart.</li>
-      <li><code>DISPLAY</code>: hur ofta displayen slutade svara och hur ofta kontrollen fick tillbaka den.</li>
-      <li><code>SENSOR</code>: typ och status för triggersensorn. <code>READ ERR</code>: sensorn slutade svara eller hittades inte vid uppstart. <code>FROZEN</code>: den svarade men slutade mäta. <code>RECOVERED</code>: tillbaka utan omstart.</li>
-      <li><code>SYSTEM</code>: drifttid, lägsta inspänning, längsta styrcykel och minsta lediga minne sedan uppstart.</li>
       <li><code>TEST</code>: kör självtestet i 9 steg för OLED, knappar, avtryckare och utgångar.</li>
-      <li>Kontrollpanelen (WiFi) har en del <code>Troubleshooting</code> som laddar ner felloggen som fil, med fler detaljer än displayen. Om menyn inte går att använda, håll bromsknappen i 5 sekunder vid start för att starta WiFi. Kraschdumpen är för utvecklare och kan innehålla ditt WiFi-lösenord.</li>
       <li><code>ATERSTALL</code> nollställer räknarna och raderar sparad krasch efter dubbel bekräftelse. Släpp triggern först, annars behålls kraschen.</li>
       <li>Medan sensorn har fel räknas triggern som släppt, så bilen bromsar som om du släppte. Kontrollen försöker själv få tillbaka sensorn och displayen.</li>
+    </ul>
+    <h3>Om kontrollen fryser</h3>
+    <ol>
+      <li>Nollställ loggen först och räkna hur många gånger du slår på kontrollen.</li>
+      <li>När den fryser, låt den vara på i minst 15 sekunder så att felet sparas. Slå sedan av och på den.</li>
+      <li>Öppna sidorna ovan, eller ladda ner felloggen från <code>Troubleshooting</code> i kontrollpanelen (WiFi).</li>
+      <li>Om bara <code>PASLAGEN</code> har ökat stannade hela kontrollen eller tappade strömmen. Firmwaren ser ingen skillnad. Kontrollera nätdel, batteri och lödningar.</li>
+    </ol>
+    <ul>
+      <li>Kontrollpanelen (WiFi) har en del <code>Troubleshooting</code> som laddar ner felloggen som fil, med fler detaljer än displayen. Om menyn inte går att använda, håll bromsknappen i 5 sekunder vid start för att starta WiFi. Kraschdumpen är för utvecklare och kan innehålla ditt WiFi-lösenord.</li>
     </ul>
     <h3>Uppskattad strömförbrukning (kontrollens elektronik)</h3>
     <table>
@@ -508,7 +536,7 @@
 |  |  |- PWM_F MAX (5/10/20/25 kHz)
 |  |  |- FELSOK
 |  |  |  |- OMSTARTER
-|  |  |  |- KRASCH
+|  |  |  |- KRASCH/FRYS
 |  |  |  |- DISPLAY
 |  |  |  |- SENSOR
 |  |  |  |- SYSTEM

@@ -478,17 +478,45 @@ details.doc-fold>:not(summary){margin-top:8px}
       <li><code>FEILSOK</code>: feillogg, statussider og selvtest. Se Feilsøking under.</li>
     </ul>
     <h3>Feilsøking</h3>
+    <p><code>SETTINGS -> HARDWARE -> FEILSOK</code> hjelper deg å finne ut hvorfor kontrolleren startet på nytt eller stoppet. Tellerne beholdes når strømmen er av.</p>
+    <table>
+      <thead>
+        <tr><th>Side</th><th>Rad</th><th>Hva det betyr</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><code>OMSTARTER</code></td><td><code>OPPSTARTER</code></td><td>Alle oppstarter siden loggen sist ble nullstilt.</td></tr>
+        <tr><td><code>OMSTARTER</code></td><td><code>SKRUDD PA</code></td><td>Vanlige oppstarter med strømbryteren. Øker tallet uten at du har skrudd på, mister kontrolleren strømmen.</td></tr>
+        <tr><td><code>OMSTARTER</code></td><td><code>LAV SPENNING</code></td><td>Spenningen ble for lav, og kontrolleren startet på nytt. Sjekk strømforsyning, batteri, kabel og kontakt med banen.</td></tr>
+        <tr><td><code>OMSTARTER</code></td><td><code>KRASJET</code></td><td>En feil i firmwaren gjorde at kontrolleren startet på nytt.</td></tr>
+        <tr><td><code>OMSTARTER</code></td><td><code>FROS</code></td><td>Firmwaren frøs, og kontrolleren oppdaget det og startet på nytt selv.</td></tr>
+        <tr><td><code>KRASJ/FRYS</code></td><td><code>MENY FROS</code></td><td>Menyen sto stille i 10 sekunder uten omstart. Bilen kan fortsatt virke.</td></tr>
+        <tr><td><code>KRASJ/FRYS</code></td><td><code>MOTOR FROS</code></td><td>Motorstyringen sto stille i 10 sekunder uten omstart. Da virker ikke triggeren.</td></tr>
+        <tr><td><code>KRASJ/FRYS</code></td><td><code>SISTE KRASJ</code></td><td>Delen som krasjet (meny, motor, WiFi), og en adresse til utviklerne.</td></tr>
+        <tr><td><code>DISPLAY</code></td><td><code>MISTET</code></td><td>Ganger displayet sluttet å svare. Bildet kan se normalt ut, men endrer seg ikke lenger.</td></tr>
+        <tr><td><code>DISPLAY</code></td><td><code>FIKSET</code></td><td>Ganger kontrolleren fikk displayet i gang igjen selv.</td></tr>
+        <tr><td><code>SENSOR</code></td><td><code>LESEFEIL</code></td><td>Ganger triggersensoren sluttet å svare, eller ikke ble funnet ved oppstart.</td></tr>
+        <tr><td><code>SENSOR</code></td><td><code>STO FAST</code></td><td>Ganger sensoren svarte, men sendte samme måling hele tiden.</td></tr>
+        <tr><td><code>SENSOR</code></td><td><code>FIKSET</code></td><td>Ganger kontrolleren fikk sensoren i gang igjen selv.</td></tr>
+        <tr><td><code>SYSTEM</code></td><td><code>TID PA</code></td><td>Tid siden kontrolleren ble skrudd på.</td></tr>
+        <tr><td><code>SYSTEM</code></td><td><code>LAVEST V</code></td><td>Laveste inngangsspenning siden oppstart. Viser 0 V hvis banen har vært uten strøm.</td></tr>
+        <tr><td><code>SYSTEM</code></td><td><code>MOTORPAUSE</code></td><td>Lengste ventetid mellom to motoroppdateringer siden oppstart. Normalt er rundt 0,5 ms. Lagring av innstillinger gir en kort topp.</td></tr>
+        <tr><td><code>SYSTEM</code></td><td><code>MIN MINNE</code></td><td>Minste ledige minne siden oppstart.</td></tr>
+      </tbody>
+    </table>
     <ul>
-      <li><code>SETTINGS -> HARDWARE -> FEILSOK</code> viser hvorfor kontrolleren har startet på nytt eller stoppet. Loggen overlever at strømmen slås av. Radene inne på sidene er på engelsk i alle språk.</li>
-      <li><code>OMSTARTER</code>: oppstarter siden siste nullstilling (<code>BOOTS</code>), og hvor mange som kom av strøm på (<code>POWER ON</code>), for lav spenning (<code>BROWNOUT</code>), krasj (<code>CRASH</code>) og <code>WATCHDOG</code>. Omstarter kontrolleren gjør selv, for eksempel etter en oppdatering, teller bare som oppstart.</li>
-      <li><code>KRASJ</code>: task og adresse for siste krasj. <code>UI HUNG</code> og <code>MOTOR HUNG</code> teller hvor ofte menyen eller motorstyringen har stått stille i 10 sekunder uten omstart.</li>
-      <li><code>DISPLAY</code>: hvor ofte displayet sluttet å svare, og hvor ofte kontrolleren fikk det tilbake.</li>
-      <li><code>SENSOR</code>: type og status for triggersensoren. <code>READ ERR</code>: sensoren sluttet å svare, eller ble ikke funnet ved oppstart. <code>FROZEN</code>: den svarte, men sluttet å måle. <code>RECOVERED</code>: kom tilbake uten omstart.</li>
-      <li><code>SYSTEM</code>: oppetid, laveste inngangsspenning, lengste kontrollsyklus og minste ledige minne siden oppstart.</li>
       <li><code>TEST</code>: kjører 9-trinns selvtest for OLED, knapper, trigger og utganger.</li>
-      <li>Kontrollpanelet (WiFi) har en <code>Troubleshooting</code>-del som laster ned feilloggen som fil, med flere detaljer enn displayet. Hvis menyen ikke kan brukes, hold bremseknappen i 5 sekunder når du slår på, så starter WiFi. Krasjdumpen er for utviklere og kan inneholde WiFi-passordet ditt.</li>
       <li><code>NULLSTILL</code> setter tellerne til null og sletter lagret krasj etter dobbel bekreftelse. Slipp triggeren først, ellers beholdes krasjet.</li>
       <li>Mens sensoren har feil, regnes triggeren som sluppet, så bilen bremser som om du slapp. Kontrolleren prøver selv å få sensoren og displayet tilbake.</li>
+    </ul>
+    <h3>Hvis kontrolleren fryser</h3>
+    <ol>
+      <li>Nullstill loggen først, og tell hvor mange ganger du skrur på kontrolleren.</li>
+      <li>Når den fryser, la den stå på i minst 15 sekunder så feilen blir lagret. Skru den så av og på.</li>
+      <li>Åpne sidene over, eller last ned feilloggen fra <code>Troubleshooting</code> i kontrollpanelet (WiFi).</li>
+      <li>Hvis bare <code>SKRUDD PA</code> har økt, stoppet hele kontrolleren eller mistet strømmen. Firmwaren ser ikke forskjell. Sjekk strømforsyning, batteri og lodding.</li>
+    </ol>
+    <ul>
+      <li>Kontrollpanelet (WiFi) har en <code>Troubleshooting</code>-del som laster ned feilloggen som fil, med flere detaljer enn displayet. Hvis menyen ikke kan brukes, hold bremseknappen i 5 sekunder når du slår på, så starter WiFi. Krasjdumpen er for utviklere og kan inneholde WiFi-passordet ditt.</li>
     </ul>
     <h3>Anslått strømforbruk (kontroller-elektronikk)</h3>
     <table>
@@ -671,7 +699,7 @@ details.doc-fold>:not(summary){margin-top:8px}
 |  |  |- PWM_F MAX (5/10/20/25 kHz)
 |  |  |- FEILSOK
 |  |  |  |- OMSTARTER
-|  |  |  |- KRASJ
+|  |  |  |- KRASJ/FRYS
 |  |  |  |- DISPLAY
 |  |  |  |- SENSOR
 |  |  |  |- SYSTEM

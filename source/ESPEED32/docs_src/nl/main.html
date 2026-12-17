@@ -314,17 +314,45 @@
       <li><code>DIAGNOSE</code>: foutlog, statuspagina's en zelftest. Zie Problemen oplossen hieronder.</li>
     </ul>
     <h3>Problemen oplossen</h3>
+    <p><code>SETTINGS -&gt; HARDWARE -&gt; DIAGNOSE</code> helpt je uitzoeken waarom de controller opnieuw startte of stopte. De tellers blijven bewaard als de stroom uit is.</p>
+    <table>
+      <thead>
+        <tr><th>Pagina</th><th>Regel</th><th>Betekenis</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><code>HERSTARTS</code></td><td><code>STARTS</code></td><td>Alle starts sinds de laatste reset van het log.</td></tr>
+        <tr><td><code>HERSTARTS</code></td><td><code>AANGEZET</code></td><td>Normale starts met de schakelaar. Loopt dit op zonder dat jij inschakelt, dan valt de stroom weg.</td></tr>
+        <tr><td><code>HERSTARTS</code></td><td><code>LAGE SPANN.</code></td><td>De spanning werd te laag en de controller startte opnieuw. Controleer voeding, accu, kabel en baancontact.</td></tr>
+        <tr><td><code>HERSTARTS</code></td><td><code>GECRASHT</code></td><td>Een fout in de firmware liet de controller opnieuw starten.</td></tr>
+        <tr><td><code>HERSTARTS</code></td><td><code>VASTGELOPEN</code></td><td>De firmware liep vast, en de controller merkte dat en startte zelf opnieuw.</td></tr>
+        <tr><td><code>CRASH/VAST</code></td><td><code>MENU VAST</code></td><td>Het menu stond 10 seconden stil zonder herstart. De auto kan nog werken.</td></tr>
+        <tr><td><code>CRASH/VAST</code></td><td><code>MOTOR VAST</code></td><td>De motorregeling stond 10 seconden stil zonder herstart. De trigger werkt dan niet.</td></tr>
+        <tr><td><code>CRASH/VAST</code></td><td><code>LAATSTE CRASH</code></td><td>Het deel dat crashte (menu, motor, WiFi) en een adres voor de ontwikkelaars.</td></tr>
+        <tr><td><code>DISPLAY</code></td><td><code>WEGGEVALLEN</code></td><td>Aantal keer dat het display niet meer reageerde. Het beeld kan normaal lijken, maar verandert niet meer.</td></tr>
+        <tr><td><code>DISPLAY</code></td><td><code>HERSTELD</code></td><td>Aantal keer dat de controller het display zelf weer aan de praat kreeg.</td></tr>
+        <tr><td><code>SENSOR</code></td><td><code>LEESFOUTEN</code></td><td>Aantal keer dat de triggersensor niet meer reageerde of bij het starten niet werd gevonden.</td></tr>
+        <tr><td><code>SENSOR</code></td><td><code>BLEEF HANGEN</code></td><td>Aantal keer dat de sensor wel reageerde maar steeds dezelfde meting stuurde.</td></tr>
+        <tr><td><code>SENSOR</code></td><td><code>HERSTELD</code></td><td>Aantal keer dat de controller de sensor zelf weer aan de praat kreeg.</td></tr>
+        <tr><td><code>SYSTEEM</code></td><td><code>TIJD</code></td><td>Tijd sinds het inschakelen.</td></tr>
+        <tr><td><code>SYSTEEM</code></td><td><code>V LAAGSTE</code></td><td>Laagste ingangsspanning sinds het starten. Toont 0 V als de baan zonder stroom is geweest.</td></tr>
+        <tr><td><code>SYSTEEM</code></td><td><code>MOTORPAUZE</code></td><td>Langste wachttijd tussen twee motorupdates sinds het starten. Normaal is ongeveer 0,5 ms. Opslaan geeft een korte piek.</td></tr>
+        <tr><td><code>SYSTEEM</code></td><td><code>GEHEUGEN</code></td><td>Minste vrije geheugen sinds het starten.</td></tr>
+      </tbody>
+    </table>
     <ul>
-      <li><code>SETTINGS -&gt; HARDWARE -&gt; DIAGNOSE</code> toont waarom de controller opnieuw is gestart of is gestopt. Het log blijft bewaard na uitschakelen. De regels op de pagina's zijn in elke taal Engels.</li>
-      <li><code>HERSTARTS</code>: aantal starts sinds de laatste reset (<code>BOOTS</code>), en hoeveel er kwamen door inschakelen (<code>POWER ON</code>), te lage spanning (<code>BROWNOUT</code>), een crash (<code>CRASH</code>) en <code>WATCHDOG</code>. Herstarts die de controller zelf uitvoert, bijvoorbeeld na een update, tellen alleen als start.</li>
-      <li><code>CRASH</code>: taak en adres van de laatste crash. <code>UI HUNG</code> en <code>MOTOR HUNG</code> tellen hoe vaak het menu of de motorregeling 10 seconden stilstond zonder herstart.</li>
-      <li><code>DISPLAY</code>: hoe vaak het display niet meer reageerde en hoe vaak de controller het terugbracht.</li>
-      <li><code>SENSOR</code>: type en status van de triggersensor. <code>READ ERR</code>: de sensor reageerde niet meer of werd bij het opstarten niet gevonden. <code>FROZEN</code>: hij reageerde wel maar mat niet meer. <code>RECOVERED</code>: teruggebracht zonder herstart.</li>
-      <li><code>SYSTEEM</code>: tijd sinds opstarten, laagste ingangsspanning, langste regelcyclus en minste vrije geheugen sinds het opstarten.</li>
       <li><code>TEST</code>: voert de 9-stappen zelftest uit voor OLED, knoppen, trigger en outputs.</li>
-      <li>Het bedieningspaneel (WiFi) heeft een onderdeel <code>Troubleshooting</code> dat het foutlog als bestand downloadt, met meer details dan het display. Als het menu niet bruikbaar is, houd dan bij het inschakelen de remknop 5 seconden ingedrukt om WiFi te starten. De crash dump is voor ontwikkelaars en kan je WiFi-wachtwoord bevatten.</li>
       <li><code>RESET</code> zet de tellers na een dubbele bevestiging op nul en wist de opgeslagen crash. Laat eerst de trigger los, anders blijft de crash bewaard.</li>
       <li>Zolang de sensor een fout heeft, geldt de trigger als losgelaten en remt de auto alsof je loslaat. De controller probeert de sensor en het display zelf terug te brengen.</li>
+    </ul>
+    <h3>Als de controller vastloopt</h3>
+    <ol>
+      <li>Reset eerst het log en tel hoe vaak je de controller inschakelt.</li>
+      <li>Laat hem na het vastlopen minstens 15 seconden aan, zodat de fout wordt opgeslagen. Schakel hem dan uit en weer in.</li>
+      <li>Open de pagina's hierboven, of download het foutlog via <code>Troubleshooting</code> in het bedieningspaneel (WiFi).</li>
+      <li>Is alleen <code>AANGEZET</code> opgelopen, dan stopte de hele controller of viel de stroom weg. De firmware ziet het verschil niet. Controleer voeding, accu en soldeerwerk.</li>
+    </ol>
+    <ul>
+      <li>Het bedieningspaneel (WiFi) heeft een onderdeel <code>Troubleshooting</code> dat het foutlog als bestand downloadt, met meer details dan het display. Als het menu niet bruikbaar is, houd dan bij het inschakelen de remknop 5 seconden ingedrukt om WiFi te starten. De crash dump is voor ontwikkelaars en kan je WiFi-wachtwoord bevatten.</li>
     </ul>
     <h3>Geschat stroomverbruik van de controller-elektronica</h3>
     <table>
@@ -507,7 +535,7 @@
 |  |  |- PWM_F MAX (5/10/20/25 kHz)
 |  |  |- DIAGNOSE
 |  |  |  |- HERSTARTS
-|  |  |  |- CRASH
+|  |  |  |- CRASH/VAST
 |  |  |  |- DISPLAY
 |  |  |  |- SENSOR
 |  |  |  |- SYSTEEM
