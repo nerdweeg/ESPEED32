@@ -359,8 +359,10 @@ static bool TLE493D_ApplyModeLocked(uint8_t overrideMode) {
     : TLE493D_DetectForced(overrideMode, &detectedVariant, &detectedAddress);
 
   if (tleReady) {
-    g_tleVariant = detectedVariant;
+    /* Task2 starts reading as soon as the variant is set, so the address goes first */
     g_tleAddress = detectedAddress;
+    __sync_synchronize();
+    g_tleVariant = detectedVariant;
     TLE493D_SaveCachedConfig(detectedVariant, detectedAddress);
   }
 
