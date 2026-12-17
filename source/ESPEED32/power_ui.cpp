@@ -3,6 +3,7 @@
 #include "slot_ESC.h"
 #include "connectivity_portal.h"
 #include "app_globals.h"
+#include "display_recovery.h"
 
 /**
  * @brief Count live controller input as user activity for idle timers.
@@ -12,6 +13,8 @@
  */
 bool refreshIdleInteractionFromControls(volatile uint32_t* lastInteraction, bool* screensaverActive, uint16_t* lastEncoderPos) {
   if (lastInteraction == NULL || lastEncoderPos == NULL) return false;
+
+  serviceDisplayHealth();  /* Nearly every menu loop passes through here */
 
   if (isOtaInProgress()) {
     uint32_t now = millis();

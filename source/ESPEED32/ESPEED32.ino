@@ -10,6 +10,7 @@
 #include "connectivity_portal.h"
 #include "power_ui.h"
 #include "app_init.h"
+#include "display_recovery.h"
 #include "settings_display_submenus.h"
 #include "settings_display_menu.h"
 #include "settings_power_sleep_submenus.h"
@@ -911,6 +912,7 @@ void Task1code(void *pvParameters) {
     /* Read motor current (voltage is read exclusively in Task2 to avoid ADC contention) */
     g_escVar.motorCurrent_mA = HAL_ReadMotorCurrent();
     serviceTimedWiFiPortal();
+    if (g_currState != INIT) serviceDisplayHealth();
 
     /* Warn the user once (rising edge only) if the trigger sensor has been
      * unresponsive for a sustained period. Purely informational. */

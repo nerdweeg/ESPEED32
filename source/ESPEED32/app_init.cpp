@@ -7,6 +7,7 @@
 #include "settings_menu_root.h"
 #include "diagnostics_lap_stats.h"
 #include "app_globals.h"
+#include "display_recovery.h"
 
 void IRAM_ATTR readEncoderISR();
 
@@ -18,24 +19,8 @@ void IRAM_ATTR readEncoderISR();
  */
 void initDisplayAndEncoder() 
 {
-  uint16_t rc;
   Serial.println("[BOOT] initDisplayAndEncoder: begin");
-  /***** OLED Display Setup *****/
-  HAL_FreeI2cBus(SDA1_PIN, SCL1_PIN);
-  rc = obdI2CInit(&g_obd, MY_OLED, OLED_ADDR, FLIP180, INVERT_DISP, USE_HW_I2C, SDA1_PIN, SCL1_PIN, RESET_PIN, 800000L);  // use standard I2C bus at 400Khz
-  Serial.print("[BOOT] OLED init rc=");
-  Serial.println(rc);
-  if (rc != OLED_NOT_FOUND) 
-  {
-    obdSetBackBuffer(&g_obd, ucBackBuffer);
-    obdFill(&g_obd, OBD_WHITE, 1);
-    Serial.println("[BOOT] OLED ready");
-  } 
-  else 
-  {
-    Serial.println("Error! Failed OLED Display initialization!");
-    Serial.println("[BOOT] OLED not found; firmware still continues into normal UI flow");
-  }
+  displayBegin();
 
   /***** Encoder Setup *****/
   Serial.println("[BOOT] Encoder init: begin");
