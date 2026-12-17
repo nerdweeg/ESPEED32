@@ -31,14 +31,11 @@ static void checkStall(StallWatch& watch, uint32_t progress, uint32_t now, Fault
   }
 }
 
-void taskMonitorService() {
-  static uint32_t lastCheckMs = 0;
+static void taskMonitorCheck() {
   static StallWatch ui = {};
   static StallWatch motor = {};
 
   uint32_t now = millis();
-  if (now - lastCheckMs < CHECK_INTERVAL_MS) return;
-  lastCheckMs = now;
   if (Task1 == nullptr || Task2 == nullptr) return;
 
   /* Task1 polls with short delays everywhere, so its CPU time always grows. It
@@ -53,6 +50,20 @@ void taskMonitorService() {
   } else {
     checkStall(motor, g_controlCycles, now, FAULT_LOG_STALL_MOTOR);
   }
+}
+
+/* Own task, so a stuck WiFiTask or UI task cannot stop the checks */
+static void taskMonitorTaskCode(void* pvParameters) {
+  (void)pvParameters;
+  for (;;) {
+    vTaskDelay(pdMS_TO_TICKS(CHECK_INTERVAL_MS));
+    taskMonitorCheck();
+  }
+}
+
+void taskMonitorBegin() {
+  /* Core 0 with Task1 and WiFiTask; the stack holds an NVS write */
+  xTaskCreatePinnedToCore(taskMonitorTaskCode, "Monitor", 4096, nullptr, 1, nullptr, 0);
 }
 
 void taskMonitorNoteControlLoop(uint32_t cycleUs) {

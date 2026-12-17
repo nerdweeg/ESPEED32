@@ -886,6 +886,8 @@ void setup() {
     &WiFiTask,    /* Task handle */
     0);           /* Core 0 — same core as Task1, safe without mutex */
   bootDebugLog("setup: WiFiTask created");
+
+  taskMonitorBegin();
 }
 
 void applyAdcVoltageRangeMilliVolts(uint16_t range_mV) {
@@ -1464,7 +1466,6 @@ void Task1code(void *pvParameters) {
 void WiFiTaskcode(void *pvParameters) {
   for (;;) {
     serviceWiFiPortal();
-    taskMonitorService();
     vTaskDelay(1);
   }
 }

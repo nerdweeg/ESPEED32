@@ -7,7 +7,7 @@
  * It never restarts anything: a user can only cycle the power on a frozen
  * controller, and the stored counter then tells which task had stopped. */
 
-void taskMonitorService();                           /* Call from WiFiTask */
+void taskMonitorBegin();                             /* After Task1 and Task2 exist */
 void taskMonitorNoteControlLoop(uint32_t cycleUs);   /* Call from Task2, once per control cycle */
 void taskMonitorNoteVin(uint16_t vin_mV);            /* Call from Task2 */
 
