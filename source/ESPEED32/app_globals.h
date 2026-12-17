@@ -9,7 +9,9 @@
 #include "slot_ESC.h"
 
 /* FreeRTOS tasks */
+extern TaskHandle_t Task1;
 extern TaskHandle_t Task2;
+extern TaskHandle_t WiFiTask;
 
 /* State machine and runtime state */
 extern volatile StateMachine_enum g_currState;

@@ -7,6 +7,7 @@
 #include "telemetry_logging.h"
 #include "app_globals.h"
 #include "throttle_processing.h"
+#include "task_monitor.h"
 
 void Task2code(void *pvParameters) {
   static unsigned long prevCallTime_uS = 0;
@@ -22,6 +23,7 @@ void Task2code(void *pvParameters) {
     /* Execute every ESC_PERIOD_US microseconds */
     if (deltaTime_uS > ESC_PERIOD_US) {
       prevCallTime_uS = currCallTime_uS;
+      taskMonitorNoteControlLoop(deltaTime_uS);
 
       /* Read and filter trigger input */
       prevTrigger_raw = currTrigger_raw;
@@ -63,6 +65,7 @@ void Task2code(void *pvParameters) {
         uint32_t vinSum = 0;
         for (uint8_t f = 0; f < 8; f++) vinSum += vinFilter[f];
         g_escVar.Vin_mV = (uint16_t)(vinSum / 8);
+        taskMonitorNoteVin(g_escVar.Vin_mV);
 
         /* Battery monitoring is non-drive-critical and uses ADC2 on the standard profile.
            Keep the last stable reading if WiFi is active or the sample looks invalid. */

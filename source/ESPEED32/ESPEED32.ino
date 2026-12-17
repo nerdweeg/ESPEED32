@@ -26,6 +26,7 @@
 #include "menu_car.h"
 #include "ui_render.h"
 #include "task_control_loop.h"
+#include "task_monitor.h"
 #include "throttle_processing.h"
 #include "ext_pot.h"
 #include "telemetry_logging.h"
@@ -1463,6 +1464,7 @@ void Task1code(void *pvParameters) {
 void WiFiTaskcode(void *pvParameters) {
   for (;;) {
     serviceWiFiPortal();
+    taskMonitorService();
     vTaskDelay(1);
   }
 }
