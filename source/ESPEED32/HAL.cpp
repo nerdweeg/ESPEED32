@@ -84,6 +84,7 @@ void HAL_InitHW() {
   Serial.print(".");
   Serial.println(SW_MINOR_VERSION);
 #ifdef AS5600_MAG
+  HAL_FreeI2cBus(SDA0_PIN, SCL0_PIN);
   Wire1.begin(SDA0_PIN, SCL0_PIN, 400000L);
 #endif
   /* Configure ADC for current sensing on GPIO25 */
@@ -336,6 +337,35 @@ void HAL_PinSetup() {
   pinMode(ENCODER_BUTTON_PIN, INPUT_PULLUP);
   pinMode(EXT_POT1_PIN, INPUT);
   pinMode(EXT_POT2_PIN, INPUT);
+}
+
+/**
+ * @brief Standard I2C bus clear: release a slave that holds SDA low
+ * @details A restart without a power cycle can stop the ESP32 mid-transfer while the
+ *          slave keeps its state and waits for the rest of the byte. Up to 9 SCL pulses
+ *          clock it out, then a STOP condition resets every slave's bus state machine.
+ */
+void HAL_FreeI2cBus(uint8_t sdaPin, uint8_t sclPin) {
+  /* digitalWrite() is ignored until pinMode() has claimed the pin */
+  pinMode(sclPin, OUTPUT_OPEN_DRAIN | PULLUP);
+  digitalWrite(sclPin, HIGH);
+  pinMode(sdaPin, INPUT_PULLUP);
+  delayMicroseconds(5);
+  for (uint8_t i = 0; i < 9 && digitalRead(sdaPin) == LOW; ++i) {
+    digitalWrite(sclPin, LOW);
+    delayMicroseconds(5);
+    digitalWrite(sclPin, HIGH);
+    delayMicroseconds(5);
+  }
+  /* STOP: SDA rises while SCL is high */
+  digitalWrite(sclPin, LOW);
+  pinMode(sdaPin, OUTPUT_OPEN_DRAIN | PULLUP);
+  digitalWrite(sdaPin, LOW);
+  delayMicroseconds(5);
+  digitalWrite(sclPin, HIGH);
+  delayMicroseconds(5);
+  digitalWrite(sdaPin, HIGH);
+  delayMicroseconds(5);
 }
 
 /**

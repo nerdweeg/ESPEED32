@@ -206,6 +206,7 @@ bool     HAL_SetTriggerSensorTypeOverride(uint16_t type);
 void     HAL_ResetTriggerSensorConfig();
 void     HALanalogWrite(int pwmChan, int value);
 void     HAL_PinSetup();
+void     HAL_FreeI2cBus(uint8_t sdaPin, uint8_t sclPin);  /* Call before Wire.begin(), with the bus driver stopped */
 
 /* Sound Functions */
 void sound(note_t note, int ms);

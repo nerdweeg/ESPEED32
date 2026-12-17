@@ -398,36 +398,15 @@ bool TLE493D_ApplyMode(uint8_t overrideMode) {
 }
 
 static void TLE493D_BeginBus() {
+  HAL_FreeI2cBus(SDA0_PIN, SCL0_PIN);
   Wire1.begin(SDA0_PIN, SCL0_PIN, TLE493D_I2C_CLOCK_HZ);
   Wire1.setTimeOut(TLE493D_I2C_TIMEOUT_MS);
   delay(TLE493D_I2C_STABILIZE_MS);  /* Wait for I2C stabilization */
 }
 
-/* Standard I2C bus clear: a slave stuck mid-byte holds SDA low until it has
- * clocked out the rest of it. Up to 9 SCL pulses release it, then a STOP
- * condition resets every slave's bus state machine. */
-static void TLE493D_ClearBus() {
+/* Task2 must be off the bus: only call while a fault is set or no sensor is active */
+static void TLE493D_RestartBus() {
   Wire1.end();
-  digitalWrite(SCL0_PIN, HIGH);
-  digitalWrite(SDA0_PIN, HIGH);
-  pinMode(SCL0_PIN, OUTPUT_OPEN_DRAIN | PULLUP);
-  pinMode(SDA0_PIN, INPUT_PULLUP);
-  delayMicroseconds(5);
-  for (uint8_t i = 0; i < 9 && digitalRead(SDA0_PIN) == LOW; ++i) {
-    digitalWrite(SCL0_PIN, LOW);
-    delayMicroseconds(5);
-    digitalWrite(SCL0_PIN, HIGH);
-    delayMicroseconds(5);
-  }
-  /* STOP: SDA rises while SCL is high */
-  digitalWrite(SCL0_PIN, LOW);
-  pinMode(SDA0_PIN, OUTPUT_OPEN_DRAIN | PULLUP);
-  digitalWrite(SDA0_PIN, LOW);
-  delayMicroseconds(5);
-  digitalWrite(SCL0_PIN, HIGH);
-  delayMicroseconds(5);
-  digitalWrite(SDA0_PIN, HIGH);
-  delayMicroseconds(5);
   TLE493D_BeginBus();
 }
 
@@ -448,7 +427,7 @@ static void TLE493D_RecoveryTaskCode(void* pvParameters) {
         faultLogIncrement(g_tleFaultFrozen ? FAULT_LOG_HAL_FROZEN : FAULT_LOG_HAL_READ);
       }
       Serial.println("[TLE493D] Trigger sensor unavailable, re-initialising");
-      TLE493D_ClearBus();
+      TLE493D_RestartBus();
       if (TLE493D_ApplyModeLocked(g_tleOverrideMode)) {
         faultLogIncrement(FAULT_LOG_HAL_RECOVERED);
       }
