@@ -1509,9 +1509,8 @@ void showScreenNoEEPROM()
 
 /**
  * Show a one-time informational warning when the trigger sensor has stopped
- * responding for a sustained period. Purely informational: does not stop
- * the motor or override the trigger, since Task2 keeps driving the car from
- * whatever the sensor last reported (or the last known-good angle).
+ * responding for a sustained period. Purely informational: Task2 treats the
+ * trigger as released until the recovery task has brought the sensor back.
  */
 void showTriggerSensorFaultWarning()
 {
@@ -1520,7 +1519,7 @@ void showTriggerSensorFaultWarning()
   obdWriteString(&g_obd, 0, (OLED_WIDTH / 2) - 57, 3 * HEIGHT8x8, (char *)"Trigger sensor not", FONT_6x8, OBD_BLACK, 1);
   obdWriteString(&g_obd, 0, (OLED_WIDTH / 2) - 54, 4 * HEIGHT8x8, (char *)"responding. Check", FONT_6x8, OBD_BLACK, 1);
   obdWriteString(&g_obd, 0, (OLED_WIDTH / 2) - 57, 5 * HEIGHT8x8, (char *)"sensor connection.", FONT_6x8, OBD_BLACK, 1);
-  obdWriteString(&g_obd, 0, (OLED_WIDTH / 2) - 63, 7 * HEIGHT8x8, (char *)"Car drives normally.", FONT_6x8, OBD_BLACK, 1);
+  obdWriteString(&g_obd, 0, (OLED_WIDTH / 2) - 60, 7 * HEIGHT8x8, (char *)"No throttle for now.", FONT_6x8, OBD_BLACK, 1);
   delay(3000);
   obdFill(&g_obd, OBD_WHITE, 1);
 }
