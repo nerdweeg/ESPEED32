@@ -66,11 +66,11 @@ void handleFaultLog() {
   /* Counters since the last reset of the log */
   appendNumber(out, "boots", faultLogBoots());
   appendNumber(out, "bootPowerOn", faultLogGet(FAULT_LOG_RST_POWER));
-  appendNumber(out, "bootBrownout", faultLogGet(FAULT_LOG_RST_BROWNOUT));
+  appendNumber(out, "bootLowVoltage", faultLogGet(FAULT_LOG_RST_BROWNOUT));
   appendNumber(out, "bootCrash", faultLogGet(FAULT_LOG_RST_CRASH));
-  appendNumber(out, "bootWatchdog", faultLogGet(FAULT_LOG_RST_WATCHDOG));
-  appendNumber(out, "uiHung", faultLogGet(FAULT_LOG_STALL_UI));
-  appendNumber(out, "motorHung", faultLogGet(FAULT_LOG_STALL_MOTOR));
+  appendNumber(out, "bootFroze", faultLogGet(FAULT_LOG_RST_WATCHDOG));
+  appendNumber(out, "menuFroze", faultLogGet(FAULT_LOG_STALL_UI));
+  appendNumber(out, "motorFroze", faultLogGet(FAULT_LOG_STALL_MOTOR));
   appendNumber(out, "displayLost", faultLogGet(FAULT_LOG_OLED_LOST));
   appendNumber(out, "displayRecovered", faultLogGet(FAULT_LOG_OLED_RECOVERED));
   appendNumber(out, "sensorReadErrors", faultLogGet(FAULT_LOG_HAL_READ));
