@@ -4,34 +4,33 @@
 #include "ui_text_access.h"
 #include "HAL.h"
 #include "settings_ext_pot_menu.h"
-#include "diagnostics_self_test.h"
 #include "app_globals.h"
 #include "app_init.h"
 #include "power_ui.h"
 #include "ui_render.h"
 #include "menu_input.h"
-#include "settings_fault_log_screen.h"
+#include "settings_troubleshoot_menu.h"
 
 static const char* HARDWARE_MENU_LABELS[LANG_COUNT][HARDWARE_ITEMS_COUNT] = {
-  {"ENC.INVERT", "EKST.POT.", "TRIGGER", "PWM_F MAX", "TEST", "HAL LOGG", "TILBAKE"},
-  {"ENC.INVERT", "EXT.POT.", "TRIGGER", "PWM_F MAX", "TEST", "HAL LOG", "BACK"},
-  {"ENC.INVERT", "POT.EXT.", "TRIGGER", "PWM_F MAX", "TEST", "LOG HAL", "ATRAS"},
-  {"ENC.INVERT", "EXT.POT.", "TRIGGER", "PWM_F MAX", "TEST", "HAL LOG", "ZURUCK"},
-  {"ENC.INVERT", "POT.EST.", "TRIGGER", "PWM_F MAX", "TEST", "LOG HAL", "INDIETRO"},
-  {"ENC.INVERT", "EXT.POT.", "TRIGGER", "PWM_F MAX", "TEST", "HAL LOG", "TERUG"},
-  {"ENC.INVERT", "POT.EXT.", "TRIGGER", "PWM_F MAX", "TESTE", "LOG HAL", "VOLTAR"},
-  {"ENC.INVERT", "EXT.POT.", "TRIGGER", "PWM_F MAX", "TEST", "HAL LOGG", "TILLBAKA"}
+  {"ENC.INVERT", "EKST.POT.", "TRIGGER", "PWM_F MAX", "FEILSOK", "TILBAKE"},
+  {"ENC.INVERT", "EXT.POT.", "TRIGGER", "PWM_F MAX", "TROUBLESHOOT", "BACK"},
+  {"ENC.INVERT", "POT.EXT.", "TRIGGER", "PWM_F MAX", "DIAGNOSTICO", "ATRAS"},
+  {"ENC.INVERT", "EXT.POT.", "TRIGGER", "PWM_F MAX", "DIAGNOSE", "ZURUCK"},
+  {"ENC.INVERT", "POT.EST.", "TRIGGER", "PWM_F MAX", "DIAGNOSTICA", "INDIETRO"},
+  {"ENC.INVERT", "EXT.POT.", "TRIGGER", "PWM_F MAX", "DIAGNOSE", "TERUG"},
+  {"ENC.INVERT", "POT.EXT.", "TRIGGER", "PWM_F MAX", "DIAGNOSTICO", "VOLTAR"},
+  {"ENC.INVERT", "EXT.POT.", "TRIGGER", "PWM_F MAX", "FELSOK", "TILLBAKA"}
 };
 
 static const char* HARDWARE_MENU_LABELS_PASCAL[LANG_COUNT][HARDWARE_ITEMS_COUNT] = {
-  {"Enc.Invert", "Ekst.Pot.", "Trigger", "Pwm_F Max", "Test", "HAL Logg", "Tilbake"},
-  {"Enc.Invert", "Ext.Pot.", "Trigger", "Pwm_F Max", "Test", "HAL Log", "Back"},
-  {"Enc.Invert", "Pot.Ext.", "Trigger", "Pwm_F Max", "Test", "Log HAL", "Atras"},
-  {"Enc.Invert", "Ext.Pot.", "Trigger", "Pwm_F Max", "Test", "HAL Log", "Zuruck"},
-  {"Enc.Invert", "Pot.Est.", "Trigger", "Pwm_F Max", "Test", "Log HAL", "Indietro"},
-  {"Enc.Invert", "Ext.Pot.", "Trigger", "Pwm_F Max", "Test", "HAL Log", "Terug"},
-  {"Enc.Invert", "Pot.Ext.", "Trigger", "Pwm_F Max", "Teste", "Log HAL", "Voltar"},
-  {"Enc.Invert", "Ext.Pot.", "Trigger", "Pwm_F Max", "Test", "HAL Logg", "Tillbaka"}
+  {"Enc.Invert", "Ekst.Pot.", "Trigger", "Pwm_F Max", "Feilsok", "Tilbake"},
+  {"Enc.Invert", "Ext.Pot.", "Trigger", "Pwm_F Max", "Troubleshoot", "Back"},
+  {"Enc.Invert", "Pot.Ext.", "Trigger", "Pwm_F Max", "Diagnostico", "Atras"},
+  {"Enc.Invert", "Ext.Pot.", "Trigger", "Pwm_F Max", "Diagnose", "Zuruck"},
+  {"Enc.Invert", "Pot.Est.", "Trigger", "Pwm_F Max", "Diagnostica", "Indietro"},
+  {"Enc.Invert", "Ext.Pot.", "Trigger", "Pwm_F Max", "Diagnose", "Terug"},
+  {"Enc.Invert", "Pot.Ext.", "Trigger", "Pwm_F Max", "Diagnostico", "Voltar"},
+  {"Enc.Invert", "Ext.Pot.", "Trigger", "Pwm_F Max", "Felsok", "Tillbaka"}
 };
 
 static const char* SENSOR_MENU_LABELS[LANG_COUNT][4] = {
@@ -292,9 +291,8 @@ void showHardwareSettings() {
   const uint8_t itemExtPot = 1;
   const uint8_t itemTrigger = 2;
   const uint8_t itemPwmMax = 3;
-  const uint8_t itemTest = 4;
-  const uint8_t itemFaultLog = 5;
-  const uint8_t itemBack = 6;
+  const uint8_t itemTroubleshoot = 4;
+  const uint8_t itemBack = 5;
 
   obdFill(&g_obd, OBD_WHITE, 1);
   g_rotaryEncoder.setAcceleration(MENU_ACCELERATION);
@@ -403,13 +401,8 @@ void showHardwareSettings() {
           setUiEncoderBoundaries(PWM_FREQ_MAX_PROFILE_5K, PWM_FREQ_MAX_PROFILE_25K, false);
           resetUiEncoder(tempPwmProfile);
           needRedraw = true;
-        } else if (sel == itemTest) {
-          showSelfTest();
-          if (isEscapeToMainRequested()) break;
-          resumeAfterChild();
-          continue;
-        } else if (sel == itemFaultLog) {
-          showHalFaultLogScreen();
+        } else if (sel == itemTroubleshoot) {
+          showTroubleshootMenu();
           if (isEscapeToMainRequested()) break;
           resumeAfterChild();
           continue;

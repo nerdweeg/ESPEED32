@@ -43,7 +43,7 @@ static bool selfTestWaitEnc() {
  * @brief Interactive hardware self-test sequence (7 steps).
  * @details Checks: display pixels, buzzer, encoder rotation, encoder button,
  *          brake button, trigger sensor, and input voltage.
- *          Launch by holding brake button at startup, or via Settings > Test.
+ *          Launch by holding brake button at startup, or via Settings > Hardware > Troubleshoot.
  */
 void showSelfTest() {
   const uint8_t TOTAL = 9;
