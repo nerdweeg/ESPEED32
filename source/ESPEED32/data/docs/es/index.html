@@ -461,18 +461,19 @@ details.doc-fold>:not(summary){margin-top:8px}
       <li><code>POT EXT</code>: asigna <code>POT 1</code> y <code>POT 2</code> a <code>OFF</code>, <code>FRENO</code> o <code>SENSI</code> como overrides en vivo.</li>
       <li><code>TRIGGER</code>: muestra la familia del sensor trigger y el tipo activo. En builds <code>TLE493D</code> tambien puedes cambiar <code>TYPE</code> entre <code>AUTO</code>, <code>W2B6</code>, <code>W2B6_A0</code> y <code>P3B6</code>.</li>
       <li><code>PWM_F MAX</code>: maximo global para <code>PWM_F</code>. Elige 5, 10, 20 o 25 kHz. <code>PWM_F</code> se ajusta luego en pasos de 0.1 kHz hasta ese tope. Si lo bajas, todos los perfiles se limitan a ese tope. Desventaja de un PWM alto (por encima de unos 20 kHz): el driver del motor conmuta mas veces, asi que aumentan las perdidas y se calienta mas. Los flancos de conmutacion ocupan ademas una parte mayor de cada periodo, por lo que la respuesta con muy poco y con mucho gatillo es menos lineal. Usa la frecuencia mas baja que te resulte comoda y vigila la temperatura del driver por encima de 20 kHz.</li>
-      <li><code>TEST</code>: ejecuta el self-test de 9 pasos para OLED, botones, trigger y salidas.</li>
+      <li><code>DIAGNOSTICO</code>: registro de fallos, paginas de estado y self-test. Ver Diagnostico de fallos mas abajo.</li>
     </ul>
-    <h3>Registro de fallos HAL</h3>
+    <h3>Diagnostico de fallos</h3>
     <ul>
-      <li><code>SETTINGS -> HARDWARE -> LOG HAL</code> muestra cuantas veces ha fallado el sensor del gatillo desde el ultimo reset de los contadores.</li>
-      <li>La fila superior muestra el sensor activo. Se marca con <code>!</code> mientras el sensor tiene un fallo.</li>
-      <li><code>ERR LECT</code>: el sensor dejo de responder o no se encontro al arrancar.</li>
-      <li><code>CONGELADO</code>: el sensor respondia pero dejo de medir.</li>
-      <li><code>RECUPER.</code>: el controlador recupero el sensor sin reiniciar.</li>
-      <li><code>ARRANQUES</code>: arranques desde el ultimo reset. El controlador no tiene reloj, asi que esta es la referencia de tiempo, por ejemplo 3 errores de lectura en 120 arranques.</li>
-      <li><code>RESET</code> pone los contadores a cero tras una doble confirmacion.</li>
-      <li>Mientras el sensor tiene un fallo, el gatillo se trata como suelto y el coche frena como si lo soltaras. El controlador intenta recuperar el sensor por si mismo.</li>
+      <li><code>SETTINGS -> HARDWARE -> DIAGNOSTICO</code> muestra por que el controlador se ha reiniciado o se ha parado. El registro se conserva al apagar. Las filas de las paginas estan en ingles en todos los idiomas.</li>
+      <li><code>REINICIOS</code>: arranques desde el ultimo reset (<code>BOOTS</code>) y cuantos fueron por encendido (<code>POWER ON</code>), tension demasiado baja (<code>BROWNOUT</code>), fallo del firmware (<code>CRASH</code>) y <code>WATCHDOG</code>. Los reinicios que hace el propio controlador, por ejemplo tras una actualizacion, solo cuentan como arranque.</li>
+      <li><code>FALLO</code>: tarea y direccion del ultimo fallo del firmware. <code>UI HUNG</code> y <code>MOTOR HUNG</code> cuentan cuantas veces el menu o el control del motor se pararon 10 segundos sin reiniciar.</li>
+      <li><code>PANTALLA</code>: cuantas veces la pantalla dejo de responder y cuantas veces el controlador la recupero.</li>
+      <li><code>SENSOR</code>: tipo y estado del sensor del gatillo. <code>READ ERR</code>: el sensor dejo de responder o no se encontro al arrancar. <code>FROZEN</code>: respondia pero dejo de medir. <code>RECOVERED</code>: recuperado sin reiniciar.</li>
+      <li><code>SISTEMA</code>: tiempo encendido, tension de entrada minima, ciclo de control mas largo y memoria libre minima desde el arranque.</li>
+      <li><code>TEST</code>: ejecuta el self-test de 9 pasos para OLED, botones, trigger y salidas.</li>
+      <li><code>RESET</code> pone los contadores a cero y borra el fallo guardado tras una doble confirmacion. Suelta antes el gatillo; si no, el fallo se conserva.</li>
+      <li>Mientras el sensor tiene un fallo, el gatillo se trata como suelto y el coche frena como si lo soltaras. El controlador intenta recuperar el sensor y la pantalla por si mismo.</li>
     </ul>
     <h3>Consumo estimado (electronica del controlador)</h3>
     <table>
@@ -651,8 +652,15 @@ details.doc-fold>:not(summary){margin-top:8px}
 |  |  |  |- TYPE (AUTO/W2B6/W2B6_A0/P3B6) [solo TLE493D]
 |  |  |  `- ATRAS
 |  |  |- PWM_F MAX (5/10/20/25 kHz)
-|  |  |- TEST (Self-Test, 9 steps)
-|  |  |- LOG HAL
+|  |  |- DIAGNOSTICO
+|  |  |  |- REINICIOS
+|  |  |  |- FALLO
+|  |  |  |- PANTALLA
+|  |  |  |- SENSOR
+|  |  |  |- SISTEMA
+|  |  |  |- TEST (Self-Test, 9 steps)
+|  |  |  |- RESET
+|  |  |  `- ATRAS
 |  |  `- ATRAS
 |  |- STATS (OFF/ON, default OFF)
 |  |- WIFI

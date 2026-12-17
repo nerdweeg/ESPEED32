@@ -299,18 +299,19 @@
       <li><code>POT EST</code>: assegna <code>POT 1</code> e <code>POT 2</code> a <code>OFF</code>, <code>FRENO</code> o <code>SENSI</code> come override live.</li>
       <li><code>TRIGGER</code>: mostra la famiglia del sensore trigger e il tipo attivo. Nei build <code>TLE493D</code> puoi anche cambiare <code>TYPE</code> tra <code>AUTO</code>, <code>W2B6</code>, <code>W2B6_A0</code> e <code>P3B6</code>.</li>
       <li><code>PWM_F MAX</code>: massimo globale per <code>PWM_F</code>. Scegli 5, 10, 20 o 25 kHz. <code>PWM_F</code> si regola poi a passi di 0.1 kHz fino a quel tetto. Se lo abbassi, tutti i profili auto vengono limitati a quel tetto. Svantaggio di un PWM alto (sopra circa 20 kHz): il driver del motore commuta piu spesso, quindi aumentano le perdite e si scalda di piu. I fronti di commutazione occupano inoltre una parte maggiore di ogni periodo, quindi la risposta con pochissimo e con molto grilletto e meno lineare. Usa la frequenza piu bassa che ti soddisfa e controlla la temperatura del driver sopra 20 kHz.</li>
-      <li><code>TEST</code>: avvia il self-test a 9 passi per OLED, pulsanti, trigger e uscite.</li>
+      <li><code>DIAGNOSTICA</code>: registro guasti, pagine di stato e self-test. Vedi Diagnostica sotto.</li>
     </ul>
-    <h3>Registro guasti HAL</h3>
+    <h3>Diagnostica</h3>
     <ul>
-      <li><code>SETTINGS -> HARDWARE -> LOG HAL</code> mostra quante volte il sensore del grilletto si e guastato dall'ultimo azzeramento dei contatori.</li>
-      <li>La riga in alto mostra il sensore attivo. E marcato con <code>!</code> mentre il sensore e in errore.</li>
-      <li><code>ERR LETT</code>: il sensore ha smesso di rispondere o non e stato trovato all'avvio.</li>
-      <li><code>BLOCCATO</code>: il sensore rispondeva ma ha smesso di misurare.</li>
-      <li><code>RIPRIST.</code>: il controller ha ripristinato il sensore senza riavvio.</li>
-      <li><code>AVVII</code>: avvii dall'ultimo azzeramento. Il controller non ha un orologio, quindi questo e il riferimento temporale, per esempio 3 errori di lettura su 120 avvii.</li>
-      <li><code>RESET</code> azzera i contatori dopo una doppia conferma.</li>
-      <li>Mentre il sensore e in errore, il grilletto e considerato rilasciato e l'auto frena come se lo lasciassi. Il controller prova da solo a ripristinare il sensore.</li>
+      <li><code>SETTINGS -> HARDWARE -> DIAGNOSTICA</code> mostra perche il controller si e riavviato o fermato. Il registro resta anche dopo lo spegnimento. Le righe nelle pagine sono in inglese in tutte le lingue.</li>
+      <li><code>RIAVVII</code>: avvii dall'ultimo azzeramento (<code>BOOTS</code>) e quanti sono dovuti ad accensione (<code>POWER ON</code>), tensione troppo bassa (<code>BROWNOUT</code>), crash (<code>CRASH</code>) e <code>WATCHDOG</code>. I riavvii fatti dal controller stesso, per esempio dopo un aggiornamento, contano solo come avvio.</li>
+      <li><code>CRASH</code>: task e indirizzo dell'ultimo crash. <code>UI HUNG</code> e <code>MOTOR HUNG</code> contano quante volte il menu o il controllo motore si sono fermati per 10 secondi senza riavvio.</li>
+      <li><code>DISPLAY</code>: quante volte il display ha smesso di rispondere e quante volte il controller lo ha ripristinato.</li>
+      <li><code>SENSORE</code>: tipo e stato del sensore del grilletto. <code>READ ERR</code>: il sensore ha smesso di rispondere o non e stato trovato all'avvio. <code>FROZEN</code>: rispondeva ma ha smesso di misurare. <code>RECOVERED</code>: ripristinato senza riavvio.</li>
+      <li><code>SISTEMA</code>: tempo di accensione, tensione di ingresso minima, ciclo di controllo piu lungo e memoria libera minima dall'avvio.</li>
+      <li><code>TEST</code>: avvia il self-test a 9 passi per OLED, pulsanti, trigger e uscite.</li>
+      <li><code>RESET</code> azzera i contatori e cancella il crash salvato dopo una doppia conferma. Rilascia prima il grilletto, altrimenti il crash resta salvato.</li>
+      <li>Mentre il sensore e in errore, il grilletto e considerato rilasciato e l'auto frena come se lo lasciassi. Il controller prova da solo a ripristinare il sensore e il display.</li>
     </ul>
     <h3>Consumo stimato (elettronica controller)</h3>
     <table>
@@ -491,8 +492,15 @@
 |  |  |  |- TYPE (AUTO/W2B6/W2B6_A0/P3B6) [solo TLE493D]
 |  |  |  `- INDIETRO
 |  |  |- PWM_F MAX (5/10/20/25 kHz)
-|  |  |- TEST (Self-Test, 9 steps)
-|  |  |- LOG HAL
+|  |  |- DIAGNOSTICA
+|  |  |  |- RIAVVII
+|  |  |  |- CRASH
+|  |  |  |- DISPLAY
+|  |  |  |- SENSORE
+|  |  |  |- SISTEMA
+|  |  |  |- TEST (Self-Test, 9 steps)
+|  |  |  |- RESET
+|  |  |  `- INDIETRO
 |  |  `- INDIETRO
 |  |- STATS (OFF/ON, default OFF)
 |  |- WIFI

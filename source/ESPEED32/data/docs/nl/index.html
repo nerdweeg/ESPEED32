@@ -474,18 +474,19 @@ details.doc-fold>:not(summary){margin-top:8px}
       <li><code>EXT POT</code>: wijs <code>POT 1</code> en <code>POT 2</code> toe aan live overrides voor <code>OFF</code>, <code>BRAKE</code> of <code>SENSI</code>.</li>
       <li><code>TRIGGER</code>: toont triggersensorfamilie en actief type. Op <code>TLE493D</code>-builds kun je ook <code>TYPE</code> overriden tussen <code>AUTO</code>, <code>W2B6</code>, <code>W2B6_A0</code> en <code>P3B6</code>.</li>
       <li><code>PWM_F MAX</code>: globale bovengrens voor <code>PWM_F</code>. Kies 5, 10, 20 of 25 kHz. <code>PWM_F</code> stel je daarna in stappen van 0.1 kHz in tot die limiet. Verlaag je deze, dan worden alle autoprofielen tot die limiet begrensd. Nadeel van hoge PWM (boven ongeveer 20 kHz): de motordriver schakelt vaker, dus de schakelverliezen stijgen en de driver wordt warmer. De schakelflanken nemen ook een groter deel van elke periode in, waardoor de respons bij heel weinig en heel veel gas minder lineair wordt. Gebruik de laagste frequentie die goed voelt en controleer de drivertemperatuur boven 20 kHz.</li>
-      <li><code>TEST</code>: voert de 9-stappen zelftest uit voor OLED, knoppen, trigger en outputs.</li>
+      <li><code>DIAGNOSE</code>: foutlog, statuspagina's en zelftest. Zie Problemen oplossen hieronder.</li>
     </ul>
-    <h3>HAL-foutlog</h3>
+    <h3>Problemen oplossen</h3>
     <ul>
-      <li><code>SETTINGS -&gt; HARDWARE -&gt; HAL LOG</code> toont hoe vaak de triggersensor is uitgevallen sinds de tellers voor het laatst zijn gereset.</li>
-      <li>De bovenste regel toont de actieve sensor. Die is gemarkeerd met <code>!</code> zolang de sensor een fout heeft.</li>
-      <li><code>LEESFOUT</code>: de sensor reageerde niet meer of werd bij het opstarten niet gevonden.</li>
-      <li><code>BEVROREN</code>: de sensor reageerde wel maar mat niet meer.</li>
-      <li><code>HERSTELD</code>: de controller heeft de sensor zonder herstart teruggebracht.</li>
-      <li><code>STARTS</code>: aantal keer opgestart sinds de laatste reset. De controller heeft geen klok, dus dit is de tijdsreferentie, bijvoorbeeld 3 leesfouten op 120 starts.</li>
-      <li><code>RESET</code> zet de tellers na een dubbele bevestiging op nul.</li>
-      <li>Zolang de sensor een fout heeft, geldt de trigger als losgelaten en remt de auto alsof je loslaat. De controller probeert de sensor zelf terug te brengen.</li>
+      <li><code>SETTINGS -&gt; HARDWARE -&gt; DIAGNOSE</code> toont waarom de controller opnieuw is gestart of is gestopt. Het log blijft bewaard na uitschakelen. De regels op de pagina's zijn in elke taal Engels.</li>
+      <li><code>HERSTARTS</code>: aantal starts sinds de laatste reset (<code>BOOTS</code>), en hoeveel er kwamen door inschakelen (<code>POWER ON</code>), te lage spanning (<code>BROWNOUT</code>), een crash (<code>CRASH</code>) en <code>WATCHDOG</code>. Herstarts die de controller zelf uitvoert, bijvoorbeeld na een update, tellen alleen als start.</li>
+      <li><code>CRASH</code>: taak en adres van de laatste crash. <code>UI HUNG</code> en <code>MOTOR HUNG</code> tellen hoe vaak het menu of de motorregeling 10 seconden stilstond zonder herstart.</li>
+      <li><code>DISPLAY</code>: hoe vaak het display niet meer reageerde en hoe vaak de controller het terugbracht.</li>
+      <li><code>SENSOR</code>: type en status van de triggersensor. <code>READ ERR</code>: de sensor reageerde niet meer of werd bij het opstarten niet gevonden. <code>FROZEN</code>: hij reageerde wel maar mat niet meer. <code>RECOVERED</code>: teruggebracht zonder herstart.</li>
+      <li><code>SYSTEEM</code>: tijd sinds opstarten, laagste ingangsspanning, langste regelcyclus en minste vrije geheugen sinds het opstarten.</li>
+      <li><code>TEST</code>: voert de 9-stappen zelftest uit voor OLED, knoppen, trigger en outputs.</li>
+      <li><code>RESET</code> zet de tellers na een dubbele bevestiging op nul en wist de opgeslagen crash. Laat eerst de trigger los, anders blijft de crash bewaard.</li>
+      <li>Zolang de sensor een fout heeft, geldt de trigger als losgelaten en remt de auto alsof je loslaat. De controller probeert de sensor en het display zelf terug te brengen.</li>
     </ul>
     <h3>Geschat stroomverbruik van de controller-elektronica</h3>
     <table>
@@ -666,8 +667,15 @@ details.doc-fold>:not(summary){margin-top:8px}
 |  |  |  |- TYPE (AUTO/W2B6/W2B6_A0/P3B6) [TLE493D only]
 |  |  |  `- BACK
 |  |  |- PWM_F MAX (5/10/20/25 kHz)
-|  |  |- TEST (Self-Test, 9 steps)
-|  |  |- HAL LOG
+|  |  |- DIAGNOSE
+|  |  |  |- HERSTARTS
+|  |  |  |- CRASH
+|  |  |  |- DISPLAY
+|  |  |  |- SENSOR
+|  |  |  |- SYSTEEM
+|  |  |  |- TEST (Self-Test, 9 steps)
+|  |  |  |- RESET
+|  |  |  `- BACK
 |  |  `- BACK
 |  |- STATS (ON/OFF, default OFF)
 |  |- WIFI

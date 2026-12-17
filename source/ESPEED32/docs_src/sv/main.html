@@ -312,18 +312,19 @@
       <li><code>EXT.POT.</code>: koppla <code>POT 1</code> och <code>POT 2</code> till <code>AV</code>, <code>BROMS</code> eller <code>SENSI</code> som direkt åsidosättning.</li>
       <li><code>TRIGGER</code>: visar avtryckarsensorns familj och aktiva typ. I <code>TLE493D</code>-byggen kan du också åsidosätta <code>TYP</code> mellan <code>AUTO</code>, <code>W2B6</code>, <code>W2B6_A0</code> och <code>P3B6</code>.</li>
       <li><code>PWM_F MAX</code>: globalt tak för <code>PWM_F</code>. Välj 5, 10, 20 eller 25 kHz. <code>PWM_F</code> kan sedan ställas in i steg om 0,1 kHz upp till taket. Sänker du taket begränsas alla bilprofiler till det. Nackdelen med hög PWM (över cirka 20 kHz): motordrivaren slår om oftare per sekund, så omslagsförlusterna ökar och drivaren blir varmare. Omslagsflankerna tar också en större del av varje period, så responsen allra längst ner och allra högst upp på gasen blir mindre linjär. Använd den lägsta frekvensen som känns bra, och kontrollera drivarens temperatur om du går över 20 kHz.</li>
-      <li><code>TEST</code>: kör självtestet i 9 steg för OLED, knappar, avtryckare och utgångar.</li>
+      <li><code>FELSOK</code>: fellogg, statussidor och självtest. Se Felsökning nedan.</li>
     </ul>
-    <h3>HAL-fellogg</h3>
+    <h3>Felsökning</h3>
     <ul>
-      <li><code>INSTALLN -> HARDWARE -> HAL LOGG</code> visar hur ofta triggersensorn har fallerat sedan räknarna senast nollställdes.</li>
-      <li>Översta raden visar aktiv sensor. Den markeras med <code>!</code> medan sensorn har fel.</li>
-      <li><code>LASFEL</code>: sensorn slutade svara eller hittades inte vid uppstart.</li>
-      <li><code>FRUSEN</code>: sensorn svarade men slutade mäta.</li>
-      <li><code>LAGAD</code>: kontrollen fick tillbaka sensorn utan omstart.</li>
-      <li><code>UPPSTART</code>: antal uppstarter sedan senaste nollställningen. Kontrollen har ingen klocka, så detta är tidsreferensen, till exempel 3 läsfel på 120 uppstarter.</li>
-      <li><code>ATERSTALL</code> nollställer räknarna efter dubbel bekräftelse.</li>
-      <li>Medan sensorn har fel räknas triggern som släppt, så bilen bromsar som om du släppte. Kontrollen försöker själv få tillbaka sensorn.</li>
+      <li><code>INSTALLN -> HARDWARE -> FELSOK</code> visar varför kontrollen har startat om eller stannat. Loggen finns kvar när strömmen slås av. Raderna på sidorna är på engelska i alla språk.</li>
+      <li><code>OMSTARTER</code>: uppstarter sedan senaste nollställningen (<code>BOOTS</code>), och hur många som kom av ström på (<code>POWER ON</code>), för låg spänning (<code>BROWNOUT</code>), krasch (<code>CRASH</code>) och <code>WATCHDOG</code>. Omstarter som kontrollen gör själv, till exempel efter en uppdatering, räknas bara som uppstart.</li>
+      <li><code>KRASCH</code>: task och adress för senaste kraschen. <code>UI HUNG</code> och <code>MOTOR HUNG</code> räknar hur ofta menyn eller motorstyrningen har stått still i 10 sekunder utan omstart.</li>
+      <li><code>DISPLAY</code>: hur ofta displayen slutade svara och hur ofta kontrollen fick tillbaka den.</li>
+      <li><code>SENSOR</code>: typ och status för triggersensorn. <code>READ ERR</code>: sensorn slutade svara eller hittades inte vid uppstart. <code>FROZEN</code>: den svarade men slutade mäta. <code>RECOVERED</code>: tillbaka utan omstart.</li>
+      <li><code>SYSTEM</code>: drifttid, lägsta inspänning, längsta styrcykel och minsta lediga minne sedan uppstart.</li>
+      <li><code>TEST</code>: kör självtestet i 9 steg för OLED, knappar, avtryckare och utgångar.</li>
+      <li><code>ATERSTALL</code> nollställer räknarna och raderar sparad krasch efter dubbel bekräftelse. Släpp triggern först, annars behålls kraschen.</li>
+      <li>Medan sensorn har fel räknas triggern som släppt, så bilen bromsar som om du släppte. Kontrollen försöker själv få tillbaka sensorn och displayen.</li>
     </ul>
     <h3>Uppskattad strömförbrukning (kontrollens elektronik)</h3>
     <table>
@@ -504,8 +505,15 @@
 |  |  |  |- TYP (AUTO/W2B6/W2B6_A0/P3B6) [bara TLE493D]
 |  |  |  `- TILLBAKA
 |  |  |- PWM_F MAX (5/10/20/25 kHz)
-|  |  |- TEST (självtest, 9 steg)
-|  |  |- HAL LOGG
+|  |  |- FELSOK
+|  |  |  |- OMSTARTER
+|  |  |  |- KRASCH
+|  |  |  |- DISPLAY
+|  |  |  |- SENSOR
+|  |  |  |- SYSTEM
+|  |  |  |- TEST (självtest, 9 steg)
+|  |  |  |- ATERSTALL
+|  |  |  `- TILLBAKA
 |  |  `- TILLBAKA
 |  |- STATS (PA/AV, standard AV)
 |  |- WIFI

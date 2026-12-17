@@ -310,18 +310,19 @@
       <li><code>EXT POT</code>: <code>POT 1</code> und <code>POT 2</code> als Live-Override fuer <code>AUS</code>, <code>BREMS</code> oder <code>SENSI</code> zuweisen.</li>
       <li><code>TRIGGER</code>: zeigt Sensorfamilie und aktiven Typ. In <code>TLE493D</code>-Builds laesst sich <code>TYPE</code> auch zwischen <code>AUTO</code>, <code>W2B6</code>, <code>W2B6_A0</code> und <code>P3B6</code> umschalten.</li>
       <li><code>PWM_F MAX</code>: globales Maximum fuer <code>PWM_F</code>. Waehle 5, 10, 20 oder 25 kHz. <code>PWM_F</code> laesst sich dann in 0.1-kHz-Schritten bis zu dieser Grenze einstellen. Wenn du ihn senkst, werden alle Fahrzeugprofile auf diese Obergrenze begrenzt. Nachteil hoher PWM (ueber ca. 20 kHz): Der Motortreiber schaltet oefter, dadurch steigen die Schaltverluste und der Treiber wird waermer. Die Schaltflanken nehmen ausserdem einen groesseren Teil jeder Periode ein, sodass das Ansprechen bei sehr wenig und sehr viel Gas weniger linear wird. Nimm die niedrigste Frequenz, die sich gut anfuehlt, und pruefe die Treibertemperatur ueber 20 kHz.</li>
-      <li><code>TEST</code>: startet den 9-Schritt-Selbsttest fuer OLED, Taster, Trigger und Ausgaenge.</li>
+      <li><code>DIAGNOSE</code>: Fehlerprotokoll, Statusseiten und Selbsttest. Siehe Fehlersuche unten.</li>
     </ul>
-    <h3>HAL-Fehlerprotokoll</h3>
+    <h3>Fehlersuche</h3>
     <ul>
-      <li><code>SETTINGS -> HARDWARE -> HAL LOG</code> zeigt, wie oft der Triggersensor seit dem letzten Zuruecksetzen der Zaehler ausgefallen ist.</li>
-      <li>Die oberste Zeile zeigt den aktiven Sensor. Bei einem Sensorfehler ist er mit <code>!</code> markiert.</li>
-      <li><code>LESEFEHL</code>: der Sensor hat nicht mehr geantwortet oder wurde beim Start nicht gefunden.</li>
-      <li><code>EINGEFR.</code>: der Sensor hat geantwortet, aber nicht mehr gemessen.</li>
-      <li><code>BEHOBEN</code>: der Controller hat den Sensor ohne Neustart wiederhergestellt.</li>
-      <li><code>STARTS</code>: Starts seit dem letzten Zuruecksetzen. Der Controller hat keine Uhr, daher ist dies die Zeitreferenz, zum Beispiel 3 Lesefehler bei 120 Starts.</li>
-      <li><code>RESET</code> setzt die Zaehler nach doppelter Bestaetigung auf null.</li>
-      <li>Solange der Sensor gestoert ist, gilt der Trigger als losgelassen, und das Auto bremst wie beim Loslassen. Der Controller versucht selbst, den Sensor wiederherzustellen.</li>
+      <li><code>SETTINGS -> HARDWARE -> DIAGNOSE</code> zeigt, warum der Controller neu gestartet oder stehen geblieben ist. Das Protokoll bleibt nach dem Ausschalten erhalten. Die Zeilen auf den Seiten sind in allen Sprachen englisch.</li>
+      <li><code>NEUSTARTS</code>: Starts seit dem letzten Zuruecksetzen (<code>BOOTS</code>) und wie viele durch Einschalten (<code>POWER ON</code>), zu niedrige Spannung (<code>BROWNOUT</code>), Absturz (<code>CRASH</code>) und <code>WATCHDOG</code> kamen. Neustarts, die der Controller selbst ausloest, zum Beispiel nach einem Update, zaehlen nur als Start.</li>
+      <li><code>ABSTURZ</code>: Task und Adresse des letzten Absturzes. <code>UI HUNG</code> und <code>MOTOR HUNG</code> zaehlen, wie oft das Menue oder die Motorsteuerung 10 Sekunden ohne Neustart stillstand.</li>
+      <li><code>DISPLAY</code>: wie oft das Display nicht mehr geantwortet hat und wie oft der Controller es wiederhergestellt hat.</li>
+      <li><code>SENSOR</code>: Typ und Status des Triggersensors. <code>READ ERR</code>: der Sensor hat nicht mehr geantwortet oder wurde beim Start nicht gefunden. <code>FROZEN</code>: er hat geantwortet, aber nicht mehr gemessen. <code>RECOVERED</code>: ohne Neustart wiederhergestellt.</li>
+      <li><code>SYSTEM</code>: Laufzeit, niedrigste Eingangsspannung, laengster Regelzyklus und geringster freier Speicher seit dem Start.</li>
+      <li><code>TEST</code>: startet den 9-Schritt-Selbsttest fuer OLED, Taster, Trigger und Ausgaenge.</li>
+      <li><code>RESET</code> setzt die Zaehler nach doppelter Bestaetigung auf null und loescht den gespeicherten Absturz. Trigger vorher loslassen, sonst bleibt der Absturz gespeichert.</li>
+      <li>Solange der Sensor gestoert ist, gilt der Trigger als losgelassen, und das Auto bremst wie beim Loslassen. Der Controller versucht selbst, Sensor und Display wiederherzustellen.</li>
     </ul>
     <h3>Geschaetzter Stromverbrauch (Controller-Elektronik)</h3>
     <table>
@@ -500,8 +501,15 @@
 |  |  |  |- TYPE (AUTO/W2B6/W2B6_A0/P3B6) [nur TLE493D]
 |  |  |  `- BACK
 |  |  |- PWM_F MAX (5/10/20/25 kHz)
-|  |  |- TEST (Self-Test, 9 steps)
-|  |  |- HAL LOG
+|  |  |- DIAGNOSE
+|  |  |  |- NEUSTARTS
+|  |  |  |- ABSTURZ
+|  |  |  |- DISPLAY
+|  |  |  |- SENSOR
+|  |  |  |- SYSTEM
+|  |  |  |- TEST (Self-Test, 9 steps)
+|  |  |  |- RESET
+|  |  |  `- BACK
 |  |  `- BACK
 |  |- STATS (AUS/EIN, Standard AUS)
 |  |- WIFI
