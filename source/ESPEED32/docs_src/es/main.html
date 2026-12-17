@@ -309,6 +309,7 @@
       <li><code>SENSOR</code>: tipo y estado del sensor del gatillo. <code>READ ERR</code>: el sensor dejo de responder o no se encontro al arrancar. <code>FROZEN</code>: respondia pero dejo de medir. <code>RECOVERED</code>: recuperado sin reiniciar.</li>
       <li><code>SISTEMA</code>: tiempo encendido, tension de entrada minima, ciclo de control mas largo y memoria libre minima desde el arranque.</li>
       <li><code>TEST</code>: ejecuta el self-test de 9 pasos para OLED, botones, trigger y salidas.</li>
+      <li>El panel de control (WiFi) tiene una seccion <code>Troubleshooting</code> que descarga el registro de fallos como archivo, con mas detalle que la pantalla. Si no se puede usar el menu, manten pulsado el boton de freno 5 segundos al encender para iniciar el WiFi. El crash dump es para desarrolladores y puede contener tu contrasena WiFi.</li>
       <li><code>RESET</code> pone los contadores a cero y borra el fallo guardado tras una doble confirmacion. Suelta antes el gatillo; si no, el fallo se conserva.</li>
       <li>Mientras el sensor tiene un fallo, el gatillo se trata como suelto y el coche frena como si lo soltaras. El controlador intenta recuperar el sensor y la pantalla por si mismo.</li>
     </ul>

@@ -485,6 +485,7 @@ details.doc-fold>:not(summary){margin-top:8px}
       <li><code>SENSOR</code>: tipo e estado do sensor do gatilho. <code>READ ERR</code>: o sensor deixou de responder ou nao foi encontrado no arranque. <code>FROZEN</code>: respondia mas deixou de medir. <code>RECOVERED</code>: recuperado sem reiniciar.</li>
       <li><code>SISTEMA</code>: tempo ligado, tensao de entrada minima, ciclo de controlo mais longo e memoria livre minima desde o arranque.</li>
       <li><code>TESTE</code>: executa o auto-teste de 9 passos para OLED, botoes, gatilho e outputs.</li>
+      <li>O painel de controlo (WiFi) tem uma seccao <code>Troubleshooting</code> que descarrega o registo de falhas como ficheiro, com mais detalhe do que o ecra. Se nao for possivel usar o menu, mantenha o botao do travao premido 5 segundos ao ligar para iniciar o WiFi. O crash dump e para programadores e pode conter a sua palavra-passe WiFi.</li>
       <li><code>RESET</code> poe os contadores a zero e apaga a falha guardada apos uma dupla confirmacao. Solte primeiro o gatilho, senao a falha fica guardada.</li>
       <li>Enquanto o sensor estiver em falha, o gatilho e tratado como solto e o carro trava como se o largasse. O controlador tenta recuperar o sensor e o ecra sozinho.</li>
     </ul>

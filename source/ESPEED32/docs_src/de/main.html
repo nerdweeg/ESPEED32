@@ -321,6 +321,7 @@
       <li><code>SENSOR</code>: Typ und Status des Triggersensors. <code>READ ERR</code>: der Sensor hat nicht mehr geantwortet oder wurde beim Start nicht gefunden. <code>FROZEN</code>: er hat geantwortet, aber nicht mehr gemessen. <code>RECOVERED</code>: ohne Neustart wiederhergestellt.</li>
       <li><code>SYSTEM</code>: Laufzeit, niedrigste Eingangsspannung, laengster Regelzyklus und geringster freier Speicher seit dem Start.</li>
       <li><code>TEST</code>: startet den 9-Schritt-Selbsttest fuer OLED, Taster, Trigger und Ausgaenge.</li>
+      <li>Das Control Panel (WiFi) hat einen Bereich <code>Troubleshooting</code>, der das Fehlerprotokoll als Datei herunterlaedt, mit mehr Details als das Display. Wenn das Menue nicht bedienbar ist, beim Einschalten die Bremstaste 5 Sekunden halten, um WiFi zu starten. Der Crash Dump ist fuer Entwickler und kann dein WiFi-Passwort enthalten.</li>
       <li><code>RESET</code> setzt die Zaehler nach doppelter Bestaetigung auf null und loescht den gespeicherten Absturz. Trigger vorher loslassen, sonst bleibt der Absturz gespeichert.</li>
       <li>Solange der Sensor gestoert ist, gilt der Trigger als losgelassen, und das Auto bremst wie beim Loslassen. Der Controller versucht selbst, Sensor und Display wiederherzustellen.</li>
     </ul>

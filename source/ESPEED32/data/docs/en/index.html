@@ -486,6 +486,7 @@ details.doc-fold>:not(summary){margin-top:8px}
       <li><code>SENSOR</code>: trigger sensor type and status. <code>READ ERR</code>: the sensor stopped answering, or was not found at boot. <code>FROZEN</code>: it answered but stopped measuring. <code>RECOVERED</code>: brought back without a restart.</li>
       <li><code>SYSTEM</code>: uptime, lowest input voltage, longest control cycle, and lowest free memory since boot.</li>
       <li><code>TEST</code>: runs the 9-step self-test for OLED, buttons, trigger, and outputs.</li>
+      <li>The control panel (WiFi) has a <code>Troubleshooting</code> section that downloads the fault log as a file, with more detail than the display. If the menu cannot be used, hold the brake button for 5 seconds at power-on to start WiFi. The crash dump is for developers and can contain your WiFi password.</li>
       <li><code>RESET</code> zeroes the counters and deletes the stored crash after a double confirmation. Release the trigger first, otherwise the crash is kept.</li>
       <li>While the sensor is faulted, the trigger is treated as released, so the car brakes as if you let go. The controller tries to bring the sensor and the display back by itself.</li>
     </ul>
