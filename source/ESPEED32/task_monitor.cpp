@@ -8,7 +8,7 @@ static constexpr uint32_t STALL_MS = 10000;       /* Well above the longest dela
 static constexpr uint32_t VIN_SETTLE_MS = 2000;   /* Let the Vin filter fill after boot */
 static constexpr uint32_t CYCLE_IGNORE_US = 1000000UL;  /* Longer gaps are soft sleep, where Task2 is suspended */
 
-/* Written by Task2 only; aligned 32-bit and 16-bit accesses are atomic */
+/* Each heartbeat is written by its owning task; aligned 32-bit accesses are atomic on ESP32. */
 static volatile uint32_t g_uiCycles = 0;
 static volatile uint32_t g_controlCycles = 0;
 static volatile uint32_t g_worstCycleUs = 0;
