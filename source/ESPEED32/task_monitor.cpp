@@ -8,8 +8,7 @@ static constexpr uint32_t STALL_MS = 10000;       /* Well above the longest dela
 static constexpr uint32_t VIN_SETTLE_MS = 2000;   /* Let the Vin filter fill after boot */
 static constexpr uint32_t CYCLE_IGNORE_US = 1000000UL;  /* Longer gaps are soft sleep, where Task2 is suspended */
 
-/* Each heartbeat is written by its owning task; aligned 32-bit accesses are atomic on ESP32. */
-static volatile uint32_t g_uiCycles = 0;
+/* Written by Task2 only; aligned 32-bit and 16-bit accesses are atomic */
 static volatile uint32_t g_controlCycles = 0;
 static volatile uint32_t g_worstCycleUs = 0;
 static volatile uint16_t g_minVin_mV = 0;
@@ -39,9 +38,12 @@ static void taskMonitorCheck() {
   uint32_t now = millis();
   if (Task1 == nullptr || Task2 == nullptr) return;
 
-  /* Explicit heartbeat: unlike ulRunTimeCounter this does not depend on FreeRTOS
-   * runtime-statistics being enabled or configured correctly. */
-  checkStall(ui, g_uiCycles, now, FAULT_LOG_STALL_UI);
+  /* Task1 polls with short delays everywhere, so its CPU time always grows. It
+   * stands still only while the task is blocked for good. A UI task that spins
+   * instead starves the idle task, which the default task watchdog catches. */
+  TaskStatus_t status;
+  vTaskGetInfo(Task1, &status, pdFALSE, eReady);
+  checkStall(ui, (uint32_t)status.ulRunTimeCounter, now, FAULT_LOG_STALL_UI);
 
   if (eTaskGetState(Task2) == eSuspended) {
     motor.lastChangeMs = now;  /* Soft sleep */
@@ -62,10 +64,6 @@ static void taskMonitorTaskCode(void* pvParameters) {
 void taskMonitorBegin() {
   /* Core 0 with Task1 and WiFiTask; the stack holds an NVS write */
   xTaskCreatePinnedToCore(taskMonitorTaskCode, "Monitor", 4096, nullptr, 1, nullptr, 0);
-}
-
-void taskMonitorNoteUiLoop() {
-  ++g_uiCycles;
 }
 
 void taskMonitorNoteControlLoop(uint32_t cycleUs) {

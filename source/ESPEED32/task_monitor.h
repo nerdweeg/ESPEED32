@@ -8,7 +8,6 @@
  * controller, and the stored counter then tells which task had stopped. */
 
 void taskMonitorBegin();                             /* After Task1 and Task2 exist */
-void taskMonitorNoteUiLoop();                        /* Call once per Task1 iteration */
 void taskMonitorNoteControlLoop(uint32_t cycleUs);   /* Call from Task2, once per control cycle */
 void taskMonitorNoteVin(uint16_t vin_mV);            /* Call from Task2 */
 

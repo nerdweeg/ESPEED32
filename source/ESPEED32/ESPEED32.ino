@@ -906,7 +906,6 @@ void applyAdcVoltageRangeMilliVolts(uint16_t range_mV) {
  */
 void Task1code(void *pvParameters) {
   for (;;) {
-    taskMonitorNoteUiLoop();
     StateMachine_enum prevState = g_currState;
     static uint16_t prevFreqPWM = 0;
     static MenuState_enum menuState = ITEM_SELECTION;
