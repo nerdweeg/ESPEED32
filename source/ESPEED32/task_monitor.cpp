@@ -3,6 +3,12 @@
 #include "app_globals.h"
 #include "fault_log.h"
 
+/* Without these the Task1 run time counter stays at 0, and every boot would
+ * record a UI stall that never happened. */
+#if !defined(CONFIG_FREERTOS_USE_TRACE_FACILITY) || !defined(CONFIG_FREERTOS_GENERATE_RUN_TIME_STATS)
+#error "The UI stall check needs FreeRTOS run time statistics"
+#endif
+
 static constexpr uint32_t CHECK_INTERVAL_MS = 500;
 static constexpr uint32_t STALL_MS = 10000;       /* Well above the longest delay() in the UI (3 s) */
 static constexpr uint32_t VIN_SETTLE_MS = 2000;   /* Let the Vin filter fill after boot */
