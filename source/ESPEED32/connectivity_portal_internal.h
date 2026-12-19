@@ -41,6 +41,10 @@ void handleTelemetryClear();
 void handleTelemetryExportCsv();
 void handleTelemetryExportJson();
 
+/* Support downloads (portal_fault_log.cpp) */
+void handleFaultLog();
+void handleCoreDump();
+
 /* Shared with the settings JSON module (connectivity_portal.cpp) */
 extern uint16_t g_wifiConfiguredMode;
 extern char g_wifiClientSsid[WIFI_STA_SSID_MAX_LEN + 1];

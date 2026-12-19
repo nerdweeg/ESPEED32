@@ -961,6 +961,7 @@ form{margin:0}
   .telemetry-panel,
   .lap-panel,
   .backup-panel,
+  .fault-log-panel,
   .editor-shell,
   .update-stack{
     grid-column:1 / -1;
@@ -989,6 +990,7 @@ form{margin:0}
       "telemetry telemetry telemetry telemetry telemetry telemetry telemetry telemetry telemetry telemetry telemetry telemetry"
       "lapoverlay lapoverlay lapoverlay lapoverlay lapoverlay lapoverlay lapoverlay lapoverlay lapoverlay lapoverlay lapoverlay lapoverlay"
       "backup backup backup backup backup backup backup backup backup backup backup backup"
+      "faultlog faultlog faultlog faultlog faultlog faultlog faultlog faultlog faultlog faultlog faultlog faultlog"
       "updates updates updates updates updates updates updates updates updates updates updates updates"
       "editor editor editor editor editor editor editor editor editor editor editor editor";
     gap:14px;
@@ -1001,6 +1003,7 @@ form{margin:0}
   .telemetry-panel{grid-area:telemetry}
   .lap-panel{grid-area:lapoverlay}
   .backup-panel{grid-area:backup}
+  .fault-log-panel{grid-area:faultlog}
   .editor-shell{grid-area:editor}
   .about-panel,
   .repo-panel,
@@ -1250,6 +1253,17 @@ form{margin:0}
 </section>
 </div>
 <div id="st" class="st"></div>
+</section>
+<section class="panel fault-log-panel" id="fault-log-panel">
+<h2>Troubleshooting</h2>
+<section class="action-card" aria-labelledby="fault-log-title">
+<p id="fault-log-title" class="action-title">Download Fault Log</p>
+<p class="action-note">Shows why the controller restarted or froze, and any display or sensor faults. Contains no passwords. Attach it when you ask for help. The manual explains each line under Troubleshooting.</p>
+<button id="btn-fault-log" class="btn dl" onclick="downloadFaultLog()">Download Fault Log (.json)</button>
+<p class="action-note">The crash dump is a copy of memory from the last crash, for developers. It can contain your WiFi password, so only send it to someone you trust.</p>
+<button id="btn-coredump" class="btn aux" onclick="downloadCoreDump()">Download Crash Dump (.bin)</button>
+</section>
+<div id="fault-log-st" class="st"></div>
 </section>
 <section class="panel editor-shell">
 <h2>Advanced Config Editor</h2>
@@ -1557,6 +1571,8 @@ function updateUsbUiState(){
 function applyHostedMode(){
   var note=document.getElementById('hosted-note');
   if(note) note.style.display=hostedMode?'block':'none';
+  var faultLogPanel=document.getElementById('fault-log-panel');
+  if(faultLogPanel) faultLogPanel.style.display=hostedMode?'none':'';
   var b=document.getElementById('btn-backup');
   if(b) b.textContent=hostedMode?'Download Config Backup (USB)':'Download Config Backup (.json)';
   var restoreBtn=document.querySelector('#uf button[type="submit"]');
@@ -4537,6 +4553,26 @@ async function doBackup(statusId){
     ss(statusId,'err',e.message+' - retry USB connect');
   }
 }
+
+async function downloadSupportFile(url,suffix){
+  ss('fault-log-st','','Downloading...');
+  try{
+    var resp=await fetch(url);
+    if(!resp.ok){
+      var err=await resp.json().catch(function(){return {};});
+      throw new Error(err.error||('HTTP '+resp.status));
+    }
+    var a=document.createElement('a');
+    a.href=URL.createObjectURL(await resp.blob());
+    a.download=new Date().toISOString().slice(0,10)+'-espeed32_v'+info.version+'_'+info.deviceId+suffix;
+    a.click();
+    ss('fault-log-st','ok','Downloaded');
+  }catch(e){
+    ss('fault-log-st','err',e.message);
+  }
+}
+function downloadFaultLog(){return downloadSupportFile('/api/fault-log','_fault-log.json');}
+function downloadCoreDump(){return downloadSupportFile('/api/coredump','_crash-dump.bin');}
 
 async function usbReadTextResponse(cmd,waitMs,maxLen){
   if(!(await ensureUsbReady(true))) throw new Error('USB command channel not ready');

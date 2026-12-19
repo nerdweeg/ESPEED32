@@ -466,7 +466,7 @@ details.doc-fold>:not(summary){margin-top:8px}
       <li><code>HARDWARE</code>: encoderns riktning, externa potentiometrar, information och åsidosättning för avtryckarsensorn samt självtest.</li>
       <li><code>STATS</code>: visa eller dölj STATS i huvudmenyn. Standard AV.</li>
       <li><code>WIFI</code>: WiFi i bakgrunden, direkt infosida, QR-kod och automatisk avstängning av WiFi.</li>
-      <li><code>LOGGING</code>: start/stopp av lokal telemetriloggning samt en egen tidsgräns för automatisk avstängning (standard 30 min).</li>
+      <li><code>TELEMETRI</code>: start/stopp av lokal telemetriloggning samt en egen tidsgräns för automatisk avstängning (standard 30 min).</li>
       <li><code>LAS</code>: ställ in låset för inställningar. Slå på menyvalet LAS i huvudmenyn (standard AV), ange hålltiden för genvägen med bromsknappen (AV eller 1–10 s, standard 5 s) och välj om bekräftelserutan <code>LOCKED</code>/<code>UNLOCKED</code> ska visas.</li>
     </ul>
     <h3>Undermenyn HARDWARE</h3>
@@ -475,7 +475,48 @@ details.doc-fold>:not(summary){margin-top:8px}
       <li><code>EXT.POT.</code>: koppla <code>POT 1</code> och <code>POT 2</code> till <code>AV</code>, <code>BROMS</code> eller <code>SENSI</code> som direkt åsidosättning.</li>
       <li><code>TRIGGER</code>: visar avtryckarsensorns familj och aktiva typ. I <code>TLE493D</code>-byggen kan du också åsidosätta <code>TYP</code> mellan <code>AUTO</code>, <code>W2B6</code>, <code>W2B6_A0</code> och <code>P3B6</code>.</li>
       <li><code>PWM_F MAX</code>: globalt tak för <code>PWM_F</code>. Välj 5, 10, 20 eller 25 kHz. <code>PWM_F</code> kan sedan ställas in i steg om 0,1 kHz upp till taket. Sänker du taket begränsas alla bilprofiler till det. Nackdelen med hög PWM (över cirka 20 kHz): motordrivaren slår om oftare per sekund, så omslagsförlusterna ökar och drivaren blir varmare. Omslagsflankerna tar också en större del av varje period, så responsen allra längst ner och allra högst upp på gasen blir mindre linjär. Använd den lägsta frekvensen som känns bra, och kontrollera drivarens temperatur om du går över 20 kHz.</li>
+      <li><code>FELSOK</code>: fellogg, statussidor och självtest. Se Felsökning nedan.</li>
+    </ul>
+    <h3>Felsökning</h3>
+    <p><code>INSTALLN -> HARDWARE -> FELSOK</code> hjälper dig ta reda på varför kontrollen startade om eller stannade. Räknarna finns kvar när strömmen är av.</p>
+    <table>
+      <thead>
+        <tr><th>Sida</th><th>Rad</th><th>Vad det betyder</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><code>OMSTARTER</code></td><td><code>STARTER</code></td><td>Alla starter sedan loggen senast nollställdes.</td></tr>
+        <tr><td><code>OMSTARTER</code></td><td><code>PASLAGEN</code></td><td>Vanliga starter med strömbrytaren. Ökar talet utan att du slagit på, tappar kontrollen strömmen.</td></tr>
+        <tr><td><code>OMSTARTER</code></td><td><code>LAG SPANNING</code></td><td>Spänningen blev för låg och kontrollen startade om. Kontrollera nätdel, batteri, kabel och kontakt med banan.</td></tr>
+        <tr><td><code>OMSTARTER</code></td><td><code>KRASCHAT</code></td><td>Ett fel i firmwaren fick kontrollen att starta om.</td></tr>
+        <tr><td><code>OMSTARTER</code></td><td><code>FRUSIT</code></td><td>Firmwaren frös, och kontrollen märkte det och startade om själv.</td></tr>
+        <tr><td><code>KRASCH/FRYS</code></td><td><code>MENY FRUSIT</code></td><td>Menyn stod still i 10 sekunder utan omstart. Bilen kan fortfarande fungera.</td></tr>
+        <tr><td><code>KRASCH/FRYS</code></td><td><code>MOTOR FRUSIT</code></td><td>Motorstyrningen stod still i 10 sekunder utan omstart. Då fungerar inte avtryckaren.</td></tr>
+        <tr><td><code>KRASCH/FRYS</code></td><td><code>SENASTE KRASCH</code></td><td>Delen som kraschade (meny, motor, WiFi) och en adress till utvecklarna.</td></tr>
+        <tr><td><code>DISPLAY</code></td><td><code>TAPPAD</code></td><td>Gånger displayen slutade svara. Bilden kan se normal ut men ändras inte längre.</td></tr>
+        <tr><td><code>DISPLAY</code></td><td><code>LAGAD</code></td><td>Gånger kontrollen själv fick igång displayen igen.</td></tr>
+        <tr><td><code>SENSOR</code></td><td><code>LASFEL</code></td><td>Gånger avtryckarsensorn slutade svara eller inte hittades vid start.</td></tr>
+        <tr><td><code>SENSOR</code></td><td><code>FASTNAT</code></td><td>Gånger sensorn svarade men hela tiden skickade samma mätvärde.</td></tr>
+        <tr><td><code>SENSOR</code></td><td><code>LAGAD</code></td><td>Gånger kontrollen själv fick igång sensorn igen.</td></tr>
+        <tr><td><code>SYSTEM</code></td><td><code>TID PA</code></td><td>Tid sedan kontrollen slogs på.</td></tr>
+        <tr><td><code>SYSTEM</code></td><td><code>V LAGST</code></td><td>Lägsta inspänning sedan start. Visar 0 V om banan har varit strömlös.</td></tr>
+        <tr><td><code>SYSTEM</code></td><td><code>MOTORPAUS</code></td><td>Längsta väntan mellan två motoruppdateringar sedan start. Normalt är cirka 0,5 ms. När inställningar sparas blir det en kort topp.</td></tr>
+        <tr><td><code>SYSTEM</code></td><td><code>MIN. MINNE</code></td><td>Minsta lediga minne sedan start.</td></tr>
+      </tbody>
+    </table>
+    <ul>
       <li><code>TEST</code>: kör självtestet i 9 steg för OLED, knappar, avtryckare och utgångar.</li>
+      <li><code>ATERSTALL</code> nollställer räknarna och raderar sparad krasch efter dubbel bekräftelse. Släpp triggern först, annars behålls kraschen.</li>
+      <li>Medan sensorn har fel räknas triggern som släppt, så bilen bromsar som om du släppte. Kontrollen försöker själv få tillbaka sensorn och displayen.</li>
+    </ul>
+    <h3>Om kontrollen fryser</h3>
+    <ol>
+      <li>Nollställ loggen först och räkna hur många gånger du slår på kontrollen.</li>
+      <li>När den fryser, låt den vara på i minst 15 sekunder så att felet sparas. Slå sedan av och på den.</li>
+      <li>Öppna sidorna ovan, eller ladda ner felloggen från <code>Troubleshooting</code> i kontrollpanelen (WiFi).</li>
+      <li>Om bara <code>PASLAGEN</code> har ökat stannade hela kontrollen eller tappade strömmen. Firmwaren ser ingen skillnad. Kontrollera nätdel, batteri och lödningar.</li>
+    </ol>
+    <ul>
+      <li>Kontrollpanelen (WiFi) har en del <code>Troubleshooting</code> som laddar ner felloggen som fil, med fler detaljer än displayen. Om menyn inte går att använda, håll bromsknappen i 5 sekunder vid start för att starta WiFi. Kraschdumpen är för utvecklare och kan innehålla ditt WiFi-lösenord.</li>
     </ul>
     <h3>Uppskattad strömförbrukning (kontrollens elektronik)</h3>
     <table>
@@ -525,7 +566,7 @@ details.doc-fold>:not(summary){margin-top:8px}
     <h2>8. Loggning, WiFi/USB-säkerhetskopia, återställning och OTA</h2>
     <h3>Loggning</h3>
     <ol>
-      <li>Öppna <code>INSTALLN -> LOGGING</code>.</li>
+      <li>Öppna <code>INSTALLN -> TELEMETRI</code>.</li>
       <li><code>START NU</code>/<code>STOPP NU</code>: startar eller stoppar lokal telemetriloggning direkt.</li>
       <li><code>AUTO AV</code>: ställ in tidsgränsen för loggning (1-120 min, standard 30 min).</li>
       <li>Själva loggningen kräver inte WiFi. Du kan ha WiFi avstängt och använda USB/WebSerial senare, eller slå på WiFi separat för att följa loggningen live i webbläsaren.</li>
@@ -656,7 +697,15 @@ details.doc-fold>:not(summary){margin-top:8px}
 |  |  |  |- TYP (AUTO/W2B6/W2B6_A0/P3B6) [bara TLE493D]
 |  |  |  `- TILLBAKA
 |  |  |- PWM_F MAX (5/10/20/25 kHz)
-|  |  |- TEST (självtest, 9 steg)
+|  |  |- FELSOK
+|  |  |  |- OMSTARTER
+|  |  |  |- KRASCH/FRYS
+|  |  |  |- DISPLAY
+|  |  |  |- SENSOR
+|  |  |  |- SYSTEM
+|  |  |  |- TEST (självtest, 9 steg)
+|  |  |  |- ATERSTALL
+|  |  |  `- TILLBAKA
 |  |  `- TILLBAKA
 |  |- STATS (PA/AV, standard AV)
 |  |- WIFI
@@ -666,7 +715,7 @@ details.doc-fold>:not(summary){margin-top:8px}
 |  |  |- VISA QR [bara AP]
 |  |  |- AUTO AV (1-120 min, standard 10)
 |  |  `- TILLBAKA
-|  |- LOGGING
+|  |- TELEMETRI
 |  |  |- START/STOPP NU
 |  |  |- AUTO AV (1-120 min, standard 30)
 |  |  `- TILLBAKA

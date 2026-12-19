@@ -452,7 +452,7 @@ details.doc-fold>:not(summary){margin-top:8px}
       <li><code>HARDWARE</code>: direccion del encoder, overrides de pot externos, info/override del sensor trigger y self-test.</li>
       <li><code>STATS</code>: muestra u oculta la entrada STATS en el menu principal. Default OFF.</li>
       <li><code>WIFI</code>: WiFi en segundo plano, pagina de info, codigo QR y auto-off de WiFi.</li>
-      <li><code>LOGGING</code>: registro local de telemetria con start/stop y auto-off propio (default 30 min).</li>
+      <li><code>TELEMETRIA</code>: registro local de telemetria con start/stop y auto-off propio (default 30 min).</li>
       <li><code>BLOQUEO</code>: configura el bloqueo — activa BLOQUEO en el menu principal (predeterminado OFF), ajusta la duracion del atajo del boton de freno (OFF o 1–10 s, predeterminado 5 s) y elige si se muestra el popup de confirmacion <code>LOCKED</code>/<code>UNLOCKED</code>.</li>
     </ul>
     <h3>Submenu HARDWARE</h3>
@@ -461,7 +461,48 @@ details.doc-fold>:not(summary){margin-top:8px}
       <li><code>POT EXT</code>: asigna <code>POT 1</code> y <code>POT 2</code> a <code>OFF</code>, <code>FRENO</code> o <code>SENSI</code> como overrides en vivo.</li>
       <li><code>TRIGGER</code>: muestra la familia del sensor trigger y el tipo activo. En builds <code>TLE493D</code> tambien puedes cambiar <code>TYPE</code> entre <code>AUTO</code>, <code>W2B6</code>, <code>W2B6_A0</code> y <code>P3B6</code>.</li>
       <li><code>PWM_F MAX</code>: maximo global para <code>PWM_F</code>. Elige 5, 10, 20 o 25 kHz. <code>PWM_F</code> se ajusta luego en pasos de 0.1 kHz hasta ese tope. Si lo bajas, todos los perfiles se limitan a ese tope. Desventaja de un PWM alto (por encima de unos 20 kHz): el driver del motor conmuta mas veces, asi que aumentan las perdidas y se calienta mas. Los flancos de conmutacion ocupan ademas una parte mayor de cada periodo, por lo que la respuesta con muy poco y con mucho gatillo es menos lineal. Usa la frecuencia mas baja que te resulte comoda y vigila la temperatura del driver por encima de 20 kHz.</li>
+      <li><code>DIAGNOSTICO</code>: registro de fallos, paginas de estado y self-test. Ver Diagnostico de fallos mas abajo.</li>
+    </ul>
+    <h3>Diagnostico de fallos</h3>
+    <p><code>SETTINGS -> HARDWARE -> DIAGNOSTICO</code> ayuda a saber por que el controlador se reinicio o se paro. Los contadores se conservan al apagar.</p>
+    <table>
+      <thead>
+        <tr><th>Pagina</th><th>Fila</th><th>Que significa</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><code>REINICIOS</code></td><td><code>ARRANQUES</code></td><td>Todos los arranques desde el ultimo reset del registro.</td></tr>
+        <tr><td><code>REINICIOS</code></td><td><code>ENCENDIDO</code></td><td>Arranques normales con el interruptor. Si sube sin que lo enciendas, el controlador pierde la alimentacion.</td></tr>
+        <tr><td><code>REINICIOS</code></td><td><code>TENSION BAJA</code></td><td>La tension bajo demasiado y el controlador se reinicio. Revisa la fuente, la bateria, el cable y el contacto con la pista.</td></tr>
+        <tr><td><code>REINICIOS</code></td><td><code>FALLO</code></td><td>Un error del firmware reinicio el controlador.</td></tr>
+        <tr><td><code>REINICIOS</code></td><td><code>BLOQUEADO</code></td><td>El firmware se bloqueo, y el controlador lo detecto y se reinicio solo.</td></tr>
+        <tr><td><code>FALLO/BLOQUEO</code></td><td><code>MENU BLOQ.</code></td><td>El menu estuvo parado 10 segundos sin reiniciar. El coche puede seguir funcionando.</td></tr>
+        <tr><td><code>FALLO/BLOQUEO</code></td><td><code>MOTOR BLOQ.</code></td><td>El control del motor estuvo parado 10 segundos sin reiniciar. El gatillo no funciona entonces.</td></tr>
+        <tr><td><code>FALLO/BLOQUEO</code></td><td><code>ULTIMO FALLO</code></td><td>La parte que fallo (menu, motor, WiFi) y una direccion para los desarrolladores.</td></tr>
+        <tr><td><code>PANTALLA</code></td><td><code>PERDIDA</code></td><td>Veces que la pantalla dejo de responder. La imagen puede parecer normal, pero ya no cambia.</td></tr>
+        <tr><td><code>PANTALLA</code></td><td><code>RECUPERADO</code></td><td>Veces que el controlador recupero la pantalla por si mismo.</td></tr>
+        <tr><td><code>SENSOR</code></td><td><code>ERR. LECTURA</code></td><td>Veces que el sensor del gatillo dejo de responder o no se encontro al arrancar.</td></tr>
+        <tr><td><code>SENSOR</code></td><td><code>ATASCADO</code></td><td>Veces que el sensor respondia pero enviaba siempre la misma lectura.</td></tr>
+        <tr><td><code>SENSOR</code></td><td><code>RECUPERADO</code></td><td>Veces que el controlador recupero el sensor por si mismo.</td></tr>
+        <tr><td><code>SISTEMA</code></td><td><code>TIEMPO</code></td><td>Tiempo desde que se encendio el controlador.</td></tr>
+        <tr><td><code>SISTEMA</code></td><td><code>V MINIMA</code></td><td>Tension de entrada minima desde el arranque. Muestra 0 V si la pista ha estado sin corriente.</td></tr>
+        <tr><td><code>SISTEMA</code></td><td><code>PAUSA MOT.</code></td><td>Espera mas larga entre dos actualizaciones del motor desde el arranque. Lo normal es unos 0,5 ms. Guardar ajustes produce un pico breve.</td></tr>
+        <tr><td><code>SISTEMA</code></td><td><code>MEM. MIN.</code></td><td>Memoria libre minima desde el arranque.</td></tr>
+      </tbody>
+    </table>
+    <ul>
       <li><code>TEST</code>: ejecuta el self-test de 9 pasos para OLED, botones, trigger y salidas.</li>
+      <li><code>RESET</code> pone los contadores a cero y borra el fallo guardado tras una doble confirmacion. Suelta antes el gatillo; si no, el fallo se conserva.</li>
+      <li>Mientras el sensor tiene un fallo, el gatillo se trata como suelto y el coche frena como si lo soltaras. El controlador intenta recuperar el sensor y la pantalla por si mismo.</li>
+    </ul>
+    <h3>Si el controlador se bloquea</h3>
+    <ol>
+      <li>Pon primero el registro a cero y cuenta cuantas veces enciendes el controlador.</li>
+      <li>Cuando se bloquee, dejalo encendido al menos 15 segundos para que se guarde el fallo. Luego apagalo y enciendelo.</li>
+      <li>Abre las paginas de arriba, o descarga el registro en <code>Troubleshooting</code> del panel de control (WiFi).</li>
+      <li>Si solo ha subido <code>ENCENDIDO</code>, se paro todo el controlador o perdio la alimentacion. El firmware no puede distinguirlo. Revisa la fuente, la bateria y las soldaduras.</li>
+    </ol>
+    <ul>
+      <li>El panel de control (WiFi) tiene una seccion <code>Troubleshooting</code> que descarga el registro de fallos como archivo, con mas detalle que la pantalla. Si no se puede usar el menu, manten pulsado el boton de freno 5 segundos al encender para iniciar el WiFi. El crash dump es para desarrolladores y puede contener tu contrasena WiFi.</li>
     </ul>
     <h3>Consumo estimado (electronica del controlador)</h3>
     <table>
@@ -509,7 +550,7 @@ details.doc-fold>:not(summary){margin-top:8px}
     <h2>8. Logging, WiFi/USB backup, restore y OTA</h2>
     <h3>Logging</h3>
     <ol>
-      <li>Entrar en <code>SETTINGS -> LOGGING</code>.</li>
+      <li>Entrar en <code>SETTINGS -> TELEMETRIA</code>.</li>
       <li><code>START NOW</code>/<code>STOP NOW</code>: inicia o detiene de inmediato el registro local de telemetria.</li>
       <li><code>AUTO OFF</code>: ajusta el timeout del logging (1-120 min, default 30 min).</li>
       <li>El logging no necesita WiFi por si mismo. Puedes dejar WiFi apagado y usar USB/WebSerial mas tarde, o activar WiFi aparte para ver la web en vivo.</li>
@@ -640,7 +681,15 @@ details.doc-fold>:not(summary){margin-top:8px}
 |  |  |  |- TYPE (AUTO/W2B6/W2B6_A0/P3B6) [solo TLE493D]
 |  |  |  `- ATRAS
 |  |  |- PWM_F MAX (5/10/20/25 kHz)
-|  |  |- TEST (Self-Test, 9 steps)
+|  |  |- DIAGNOSTICO
+|  |  |  |- REINICIOS
+|  |  |  |- FALLO/BLOQUEO
+|  |  |  |- PANTALLA
+|  |  |  |- SENSOR
+|  |  |  |- SISTEMA
+|  |  |  |- TEST (Self-Test, 9 steps)
+|  |  |  |- RESET
+|  |  |  `- ATRAS
 |  |  `- ATRAS
 |  |- STATS (OFF/ON, default OFF)
 |  |- WIFI
@@ -650,7 +699,7 @@ details.doc-fold>:not(summary){margin-top:8px}
 |  |  |- VER QR [solo AP]
 |  |  |- AUTO OFF (1-120 min, default 10)
 |  |  `- BACK
-|  |- LOGGING
+|  |- TELEMETRIA
 |  |  |- START/STOP NOW
 |  |  |- AUTO OFF (1-120 min, default 30)
 |  |  `- BACK

@@ -5,6 +5,7 @@
 /*                                                   Includes                                                        */
 /*********************************************************************************************************************/
 #include <Wire.h>
+#include <esp_system.h>
 #include <Arduino.h>
 #include "board_profile.h"
 
@@ -199,12 +200,15 @@ void     HAL_GetTriggerSensorFamilyLabel(char* buffer, size_t bufferSize);
 void     HAL_GetTriggerSensorActiveTypeLabel(char* buffer, size_t bufferSize);
 void     HAL_GetTriggerSensorTypeOptionLabel(uint16_t type, char* buffer, size_t bufferSize);
 bool     HAL_TriggerSensorSupportsTypeOverride();
+bool     HAL_TriggerSensorReady();
 bool     HAL_TriggerSensorHasFault();
 uint16_t HAL_GetTriggerSensorTypeOverride();
 bool     HAL_SetTriggerSensorTypeOverride(uint16_t type);
 void     HAL_ResetTriggerSensorConfig();
 void     HALanalogWrite(int pwmChan, int value);
 void     HAL_PinSetup();
+const char* HAL_GetResetReasonName(esp_reset_reason_t reason);
+void     HAL_FreeI2cBus(uint8_t sdaPin, uint8_t sclPin);  /* Call before Wire.begin(), with the bus driver stopped */
 
 /* Sound Functions */
 void sound(note_t note, int ms);

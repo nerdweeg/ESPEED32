@@ -9,7 +9,9 @@
 #include "slot_ESC.h"
 
 /* FreeRTOS tasks */
+extern TaskHandle_t Task1;
 extern TaskHandle_t Task2;
+extern TaskHandle_t WiFiTask;
 
 /* State machine and runtime state */
 extern volatile StateMachine_enum g_currState;
@@ -57,6 +59,7 @@ void requestEscapeToMain();
 bool isEscapeToMainRequested();
 void setInSettingsMenu(bool active);
 void setLastEncoderInteraction(uint32_t interactionMs);
+uint32_t encoderIdleMs();  /* Time since the last input; use this instead of subtracting by hand */
 uint8_t getMainMenuSelector();
 uint8_t getMainMenuItemsCount();
 bool isSettingsLocked();

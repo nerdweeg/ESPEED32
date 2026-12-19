@@ -302,7 +302,7 @@
       <li><code>HARDWARE</code>: encoderrichting, overrides via externe potmeters, info/override voor triggersensor en zelftest.</li>
       <li><code>STATS</code>: toon of verberg de STATS-ingang in het hoofdmenu. Standaard OFF.</li>
       <li><code>WIFI</code>: WiFi op de achtergrond, directe infopagina, QR-code en WiFi auto-off timer.</li>
-      <li><code>LOGGING</code>: lokaal telemetrieloggen starten/stoppen plus aparte auto-off timer voor logging, standaard 30 min.</li>
+      <li><code>TELEMETRIE</code>: lokaal telemetrieloggen starten/stoppen plus aparte auto-off timer voor logging, standaard 30 min.</li>
       <li><code>VERGR</code>: configureer de instellingsvergrendeling — activeer VERGR in het hoofdmenu (standaard UIT), stel de duur van de remknop-sneltoets in (UIT of 1–10 s, standaard 5 s) en kies of de <code>LOCKED</code>/<code>UNLOCKED</code>-bevestigingspopup wordt getoond.</li>
     </ul>
     <h3>Submenu HARDWARE</h3>
@@ -311,7 +311,48 @@
       <li><code>EXT POT</code>: wijs <code>POT 1</code> en <code>POT 2</code> toe aan live overrides voor <code>OFF</code>, <code>BRAKE</code> of <code>SENSI</code>.</li>
       <li><code>TRIGGER</code>: toont triggersensorfamilie en actief type. Op <code>TLE493D</code>-builds kun je ook <code>TYPE</code> overriden tussen <code>AUTO</code>, <code>W2B6</code>, <code>W2B6_A0</code> en <code>P3B6</code>.</li>
       <li><code>PWM_F MAX</code>: globale bovengrens voor <code>PWM_F</code>. Kies 5, 10, 20 of 25 kHz. <code>PWM_F</code> stel je daarna in stappen van 0.1 kHz in tot die limiet. Verlaag je deze, dan worden alle autoprofielen tot die limiet begrensd. Nadeel van hoge PWM (boven ongeveer 20 kHz): de motordriver schakelt vaker, dus de schakelverliezen stijgen en de driver wordt warmer. De schakelflanken nemen ook een groter deel van elke periode in, waardoor de respons bij heel weinig en heel veel gas minder lineair wordt. Gebruik de laagste frequentie die goed voelt en controleer de drivertemperatuur boven 20 kHz.</li>
+      <li><code>DIAGNOSE</code>: foutlog, statuspagina's en zelftest. Zie Problemen oplossen hieronder.</li>
+    </ul>
+    <h3>Problemen oplossen</h3>
+    <p><code>SETTINGS -&gt; HARDWARE -&gt; DIAGNOSE</code> helpt je uitzoeken waarom de controller opnieuw startte of stopte. De tellers blijven bewaard als de stroom uit is.</p>
+    <table>
+      <thead>
+        <tr><th>Pagina</th><th>Regel</th><th>Betekenis</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><code>HERSTARTS</code></td><td><code>STARTS</code></td><td>Alle starts sinds de laatste reset van het log.</td></tr>
+        <tr><td><code>HERSTARTS</code></td><td><code>AANGEZET</code></td><td>Normale starts met de schakelaar. Loopt dit op zonder dat jij inschakelt, dan valt de stroom weg.</td></tr>
+        <tr><td><code>HERSTARTS</code></td><td><code>LAGE SPANN.</code></td><td>De spanning werd te laag en de controller startte opnieuw. Controleer voeding, accu, kabel en baancontact.</td></tr>
+        <tr><td><code>HERSTARTS</code></td><td><code>GECRASHT</code></td><td>Een fout in de firmware liet de controller opnieuw starten.</td></tr>
+        <tr><td><code>HERSTARTS</code></td><td><code>VASTGELOPEN</code></td><td>De firmware liep vast, en de controller merkte dat en startte zelf opnieuw.</td></tr>
+        <tr><td><code>CRASH/VAST</code></td><td><code>MENU VAST</code></td><td>Het menu stond 10 seconden stil zonder herstart. De auto kan nog werken.</td></tr>
+        <tr><td><code>CRASH/VAST</code></td><td><code>MOTOR VAST</code></td><td>De motorregeling stond 10 seconden stil zonder herstart. De trigger werkt dan niet.</td></tr>
+        <tr><td><code>CRASH/VAST</code></td><td><code>LAATSTE CRASH</code></td><td>Het deel dat crashte (menu, motor, WiFi) en een adres voor de ontwikkelaars.</td></tr>
+        <tr><td><code>DISPLAY</code></td><td><code>WEGGEVALLEN</code></td><td>Aantal keer dat het display niet meer reageerde. Het beeld kan normaal lijken, maar verandert niet meer.</td></tr>
+        <tr><td><code>DISPLAY</code></td><td><code>HERSTELD</code></td><td>Aantal keer dat de controller het display zelf weer aan de praat kreeg.</td></tr>
+        <tr><td><code>SENSOR</code></td><td><code>LEESFOUTEN</code></td><td>Aantal keer dat de triggersensor niet meer reageerde of bij het starten niet werd gevonden.</td></tr>
+        <tr><td><code>SENSOR</code></td><td><code>BLEEF HANGEN</code></td><td>Aantal keer dat de sensor wel reageerde maar steeds dezelfde meting stuurde.</td></tr>
+        <tr><td><code>SENSOR</code></td><td><code>HERSTELD</code></td><td>Aantal keer dat de controller de sensor zelf weer aan de praat kreeg.</td></tr>
+        <tr><td><code>SYSTEEM</code></td><td><code>TIJD</code></td><td>Tijd sinds het inschakelen.</td></tr>
+        <tr><td><code>SYSTEEM</code></td><td><code>V LAAGSTE</code></td><td>Laagste ingangsspanning sinds het starten. Toont 0 V als de baan zonder stroom is geweest.</td></tr>
+        <tr><td><code>SYSTEEM</code></td><td><code>MOTORPAUZE</code></td><td>Langste wachttijd tussen twee motorupdates sinds het starten. Normaal is ongeveer 0,5 ms. Opslaan geeft een korte piek.</td></tr>
+        <tr><td><code>SYSTEEM</code></td><td><code>GEHEUGEN</code></td><td>Minste vrije geheugen sinds het starten.</td></tr>
+      </tbody>
+    </table>
+    <ul>
       <li><code>TEST</code>: voert de 9-stappen zelftest uit voor OLED, knoppen, trigger en outputs.</li>
+      <li><code>RESET</code> zet de tellers na een dubbele bevestiging op nul en wist de opgeslagen crash. Laat eerst de trigger los, anders blijft de crash bewaard.</li>
+      <li>Zolang de sensor een fout heeft, geldt de trigger als losgelaten en remt de auto alsof je loslaat. De controller probeert de sensor en het display zelf terug te brengen.</li>
+    </ul>
+    <h3>Als de controller vastloopt</h3>
+    <ol>
+      <li>Reset eerst het log en tel hoe vaak je de controller inschakelt.</li>
+      <li>Laat hem na het vastlopen minstens 15 seconden aan, zodat de fout wordt opgeslagen. Schakel hem dan uit en weer in.</li>
+      <li>Open de pagina's hierboven, of download het foutlog via <code>Troubleshooting</code> in het bedieningspaneel (WiFi).</li>
+      <li>Is alleen <code>AANGEZET</code> opgelopen, dan stopte de hele controller of viel de stroom weg. De firmware ziet het verschil niet. Controleer voeding, accu en soldeerwerk.</li>
+    </ol>
+    <ul>
+      <li>Het bedieningspaneel (WiFi) heeft een onderdeel <code>Troubleshooting</code> dat het foutlog als bestand downloadt, met meer details dan het display. Als het menu niet bruikbaar is, houd dan bij het inschakelen de remknop 5 seconden ingedrukt om WiFi te starten. De crash dump is voor ontwikkelaars en kan je WiFi-wachtwoord bevatten.</li>
     </ul>
     <h3>Geschat stroomverbruik van de controller-elektronica</h3>
     <table>
@@ -361,7 +402,7 @@
     <h2>8. Logging, WiFi/USB-back-up, herstel en OTA</h2>
     <h3>Logging</h3>
     <ol>
-      <li>Open <code>SETTINGS -&gt; LOGGING</code>.</li>
+      <li>Open <code>SETTINGS -&gt; TELEMETRIE</code>.</li>
       <li><code>START NOW</code>/<code>STOP NOW</code>: start of stop lokaal telemetrieloggen direct.</li>
       <li><code>AUTO OFF</code>: stel een timeout in voor logging, 1-120 min, standaard 30 min.</li>
       <li>Voor logging zelf is geen WiFi nodig. Je kunt WiFi uit laten en later USB/WebSerial gebruiken, of WiFi apart inschakelen voor live webweergave.</li>
@@ -492,7 +533,15 @@
 |  |  |  |- TYPE (AUTO/W2B6/W2B6_A0/P3B6) [TLE493D only]
 |  |  |  `- BACK
 |  |  |- PWM_F MAX (5/10/20/25 kHz)
-|  |  |- TEST (Self-Test, 9 steps)
+|  |  |- DIAGNOSE
+|  |  |  |- HERSTARTS
+|  |  |  |- CRASH/VAST
+|  |  |  |- DISPLAY
+|  |  |  |- SENSOR
+|  |  |  |- SYSTEEM
+|  |  |  |- TEST (Self-Test, 9 steps)
+|  |  |  |- RESET
+|  |  |  `- BACK
 |  |  `- BACK
 |  |- STATS (ON/OFF, default OFF)
 |  |- WIFI
@@ -502,7 +551,7 @@
 |  |  |- SHOW QR [alleen AP]
 |  |  |- AUTO OFF (1-120 min, default 10)
 |  |  `- BACK
-|  |- LOGGING
+|  |- TELEMETRIE
 |  |  |- START/STOP NOW
 |  |  |- AUTO OFF (1-120 min, default 30)
 |  |  `- BACK

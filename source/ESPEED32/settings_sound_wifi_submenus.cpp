@@ -431,9 +431,9 @@ void showLoggingSettings() {
   const char* lblTimerUpper[LANG_COUNT]    = {"AUTO AV",   "AUTO OFF",  "AUTO OFF", "AUTO AUS", "AUTO OFF", "AUTO UIT", "AUTO OFF", "AUTO AV"};
   const char* lblTimerPascal[LANG_COUNT]   = {"Auto av",   "Auto off",  "Auto off", "Auto aus", "Auto off", "Auto uit", "Auto off", "Auto av"};
   const char* lblStartUpper[LANG_COUNT]    = {"START NA",  "START NOW", "INIC AHOR", "START NOW", "AVVIA ORA", "START NU", "INIC AGORA", "START NU"};
-  const char* lblStartPascal[LANG_COUNT]   = {"Start nå",  "Start now", "Inic ahor", "Start now", "Avvia ora", "Start nu", "Inic agora", "Start nu"};
+  const char* lblStartPascal[LANG_COUNT]   = {"Start na",  "Start now", "Inic ahor", "Start now", "Avvia ora", "Start nu", "Inic agora", "Start nu"};
   const char* lblStopUpper[LANG_COUNT]     = {"STOPP NA",  "STOP NOW",  "PARA AHOR", "STOP NOW",  "STOP ORA",  "STOP NU",  "STOP AGORA", "STOPP NU"};
-  const char* lblStopPascal[LANG_COUNT]    = {"Stopp nå",  "Stop now",  "Para ahor", "Stop now",  "Stop ora",  "Stop nu",  "Stop agora", "Stopp nu"};
+  const char* lblStopPascal[LANG_COUNT]    = {"Stopp na",  "Stop now",  "Para ahor", "Stop now",  "Stop ora",  "Stop nu",  "Stop agora", "Stopp nu"};
   const char* const* lblTimer     = (g_storedVar.textCase == TEXT_CASE_PASCAL) ? lblTimerPascal : lblTimerUpper;
   const char* const* lblStartNow  = (g_storedVar.textCase == TEXT_CASE_PASCAL) ? lblStartPascal : lblStartUpper;
   const char* const* lblStopNow   = (g_storedVar.textCase == TEXT_CASE_PASCAL) ? lblStopPascal : lblStopUpper;

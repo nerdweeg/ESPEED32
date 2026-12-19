@@ -290,7 +290,7 @@
       <li><code>HARDWARE</code>: direzione encoder, override dei pot esterni, info/override del sensore trigger e self-test.</li>
       <li><code>STATS</code>: mostra o nasconde la voce STATS nel menu principale. Default OFF.</li>
       <li><code>WIFI</code>: WiFi in background, pagina info, QR code e auto-off del WiFi.</li>
-      <li><code>LOGGING</code>: logging locale della telemetria con start/stop e auto-off dedicato (default 30 min).</li>
+      <li><code>TELEMETRIA</code>: logging locale della telemetria con start/stop e auto-off dedicato (default 30 min).</li>
       <li><code>BLOCCO</code>: configura il blocco impostazioni — abilita BLOCCO nel menu principale (predefinito OFF), imposta la durata della scorciatoia del tasto freno (OFF o 1–10 s, predefinito 5 s) e scegli se mostrare il popup di conferma <code>LOCKED</code>/<code>UNLOCKED</code>.</li>
     </ul>
     <h3>Sottomenu HARDWARE</h3>
@@ -299,7 +299,48 @@
       <li><code>POT EST</code>: assegna <code>POT 1</code> e <code>POT 2</code> a <code>OFF</code>, <code>FRENO</code> o <code>SENSI</code> come override live.</li>
       <li><code>TRIGGER</code>: mostra la famiglia del sensore trigger e il tipo attivo. Nei build <code>TLE493D</code> puoi anche cambiare <code>TYPE</code> tra <code>AUTO</code>, <code>W2B6</code>, <code>W2B6_A0</code> e <code>P3B6</code>.</li>
       <li><code>PWM_F MAX</code>: massimo globale per <code>PWM_F</code>. Scegli 5, 10, 20 o 25 kHz. <code>PWM_F</code> si regola poi a passi di 0.1 kHz fino a quel tetto. Se lo abbassi, tutti i profili auto vengono limitati a quel tetto. Svantaggio di un PWM alto (sopra circa 20 kHz): il driver del motore commuta piu spesso, quindi aumentano le perdite e si scalda di piu. I fronti di commutazione occupano inoltre una parte maggiore di ogni periodo, quindi la risposta con pochissimo e con molto grilletto e meno lineare. Usa la frequenza piu bassa che ti soddisfa e controlla la temperatura del driver sopra 20 kHz.</li>
+      <li><code>DIAGNOSTICA</code>: registro guasti, pagine di stato e self-test. Vedi Diagnostica sotto.</li>
+    </ul>
+    <h3>Diagnostica</h3>
+    <p><code>SETTINGS -> HARDWARE -> DIAGNOSTICA</code> aiuta a capire perche il controller si e riavviato o fermato. I contatori restano anche a controller spento.</p>
+    <table>
+      <thead>
+        <tr><th>Pagina</th><th>Riga</th><th>Significato</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><code>RIAVVII</code></td><td><code>AVVII</code></td><td>Tutti gli avvii dall'ultimo azzeramento.</td></tr>
+        <tr><td><code>RIAVVII</code></td><td><code>ACCESO</code></td><td>Avvii normali con l'interruttore. Se aumenta senza che tu lo accenda, il controller perde l'alimentazione.</td></tr>
+        <tr><td><code>RIAVVII</code></td><td><code>TENS. BASSA</code></td><td>La tensione e scesa troppo e il controller si e riavviato. Controlla alimentatore, batteria, cavo e contatto con la pista.</td></tr>
+        <tr><td><code>RIAVVII</code></td><td><code>CRASH</code></td><td>Un errore del firmware ha riavviato il controller.</td></tr>
+        <tr><td><code>RIAVVII</code></td><td><code>BLOCCATO</code></td><td>Il firmware si e bloccato, e il controller se ne e accorto e si e riavviato da solo.</td></tr>
+        <tr><td><code>CRASH/BLOCCO</code></td><td><code>MENU BLOCC.</code></td><td>Il menu e rimasto fermo 10 secondi senza riavvio. L'auto puo ancora funzionare.</td></tr>
+        <tr><td><code>CRASH/BLOCCO</code></td><td><code>MOTORE BLOC.</code></td><td>Il controllo motore e rimasto fermo 10 secondi senza riavvio. In quel caso il grilletto non funziona.</td></tr>
+        <tr><td><code>CRASH/BLOCCO</code></td><td><code>ULTIMO CRASH</code></td><td>La parte andata in crash (menu, motore, WiFi) e un indirizzo per gli sviluppatori.</td></tr>
+        <tr><td><code>DISPLAY</code></td><td><code>PERSO</code></td><td>Quante volte il display ha smesso di rispondere. L'immagine puo sembrare normale ma non cambia piu.</td></tr>
+        <tr><td><code>DISPLAY</code></td><td><code>RIPRISTINATO</code></td><td>Quante volte il controller ha ripristinato il display da solo.</td></tr>
+        <tr><td><code>SENSORE</code></td><td><code>ERR. LETTURA</code></td><td>Quante volte il sensore del grilletto ha smesso di rispondere o non e stato trovato all'avvio.</td></tr>
+        <tr><td><code>SENSORE</code></td><td><code>BLOCCATO</code></td><td>Quante volte il sensore rispondeva ma inviava sempre la stessa misura.</td></tr>
+        <tr><td><code>SENSORE</code></td><td><code>RIPRISTINATO</code></td><td>Quante volte il controller ha ripristinato il sensore da solo.</td></tr>
+        <tr><td><code>SISTEMA</code></td><td><code>ACCESO</code></td><td>Tempo dall'accensione.</td></tr>
+        <tr><td><code>SISTEMA</code></td><td><code>V MINIMA</code></td><td>Tensione di ingresso minima dall'avvio. Mostra 0 V se la pista e rimasta senza corrente.</td></tr>
+        <tr><td><code>SISTEMA</code></td><td><code>PAUSA MOT.</code></td><td>Attesa piu lunga tra due aggiornamenti del motore dall'avvio. Il valore normale e circa 0,5 ms. Il salvataggio crea un breve picco.</td></tr>
+        <tr><td><code>SISTEMA</code></td><td><code>MEM. MIN.</code></td><td>Memoria libera minima dall'avvio.</td></tr>
+      </tbody>
+    </table>
+    <ul>
       <li><code>TEST</code>: avvia il self-test a 9 passi per OLED, pulsanti, trigger e uscite.</li>
+      <li><code>RESET</code> azzera i contatori e cancella il crash salvato dopo una doppia conferma. Rilascia prima il grilletto, altrimenti il crash resta salvato.</li>
+      <li>Mentre il sensore e in errore, il grilletto e considerato rilasciato e l'auto frena come se lo lasciassi. Il controller prova da solo a ripristinare il sensore e il display.</li>
+    </ul>
+    <h3>Se il controller si blocca</h3>
+    <ol>
+      <li>Azzera prima il registro e conta quante volte accendi il controller.</li>
+      <li>Quando si blocca, lascialo acceso almeno 15 secondi per salvare il guasto. Poi spegnilo e riaccendilo.</li>
+      <li>Apri le pagine sopra, o scarica il registro da <code>Troubleshooting</code> nel pannello di controllo (WiFi).</li>
+      <li>Se e aumentato solo <code>ACCESO</code>, l'intero controller si e fermato o ha perso l'alimentazione. Il firmware non puo distinguerlo. Controlla alimentatore, batteria e saldature.</li>
+    </ol>
+    <ul>
+      <li>Il pannello di controllo (WiFi) ha una sezione <code>Troubleshooting</code> che scarica il registro guasti come file, con piu dettagli del display. Se il menu non e utilizzabile, tieni premuto il pulsante freno per 5 secondi all'accensione per avviare il WiFi. Il crash dump e per gli sviluppatori e puo contenere la tua password WiFi.</li>
     </ul>
     <h3>Consumo stimato (elettronica controller)</h3>
     <table>
@@ -349,7 +390,7 @@
     <h2>8. Logging, WiFi/USB backup, restore e OTA</h2>
     <h3>Logging</h3>
     <ol>
-      <li>Apri <code>SETTINGS -> LOGGING</code>.</li>
+      <li>Apri <code>SETTINGS -> TELEMETRIA</code>.</li>
       <li><code>START NOW</code>/<code>STOP NOW</code>: avvia o ferma subito il logging locale della telemetria.</li>
       <li><code>AUTO OFF</code>: imposta il timeout del logging (1-120 min, default 30 min).</li>
       <li>Il logging non richiede WiFi di per se. Puoi lasciare WiFi spento e usare USB/WebSerial dopo, oppure attivare WiFi separatamente per la vista web live.</li>
@@ -480,7 +521,15 @@
 |  |  |  |- TYPE (AUTO/W2B6/W2B6_A0/P3B6) [solo TLE493D]
 |  |  |  `- INDIETRO
 |  |  |- PWM_F MAX (5/10/20/25 kHz)
-|  |  |- TEST (Self-Test, 9 steps)
+|  |  |- DIAGNOSTICA
+|  |  |  |- RIAVVII
+|  |  |  |- CRASH/BLOCCO
+|  |  |  |- DISPLAY
+|  |  |  |- SENSORE
+|  |  |  |- SISTEMA
+|  |  |  |- TEST (Self-Test, 9 steps)
+|  |  |  |- RESET
+|  |  |  `- INDIETRO
 |  |  `- INDIETRO
 |  |- STATS (OFF/ON, default OFF)
 |  |- WIFI
@@ -490,7 +539,7 @@
 |  |  |- MOSTRA QR [solo AP]
 |  |  |- AUTO OFF (1-120 min, default 10)
 |  |  `- BACK
-|  |- LOGGING
+|  |- TELEMETRIA
 |  |  |- START/STOP NOW
 |  |  |- AUTO OFF (1-120 min, default 30)
 |  |  `- BACK

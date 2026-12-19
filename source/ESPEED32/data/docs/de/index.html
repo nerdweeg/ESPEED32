@@ -464,7 +464,7 @@ details.doc-fold>:not(summary){margin-top:8px}
       <li><code>HARDWARE</code>: Encoder-Richtung, externe Pot-Overrides, Trigger-Sensor-Info/Override und Selbsttest.</li>
       <li><code>STATS</code>: zeigt oder versteckt den STATS-Eintrag im Hauptmenue. Standard AUS.</li>
       <li><code>WIFI</code>: Hintergrund-WiFi, Infoseite, QR-Code und WiFi-Auto-Aus.</li>
-      <li><code>LOGGING</code>: lokale Telemetrie-Aufzeichnung mit Start/Stopp und eigenem Auto-Aus (Standard 30 min).</li>
+      <li><code>TELEMETRIE</code>: lokale Telemetrie-Aufzeichnung mit Start/Stopp und eigenem Auto-Aus (Standard 30 min).</li>
       <li><code>SPERRE</code>: Einstellungssperre konfigurieren — SPERRE im Hauptmenue aktivieren (Standard AUS), Dauer des Bremstastenkuerzels festlegen (AUS oder 1–10 s, Standard 5 s) und waehlen, ob das <code>LOCKED</code>/<code>UNLOCKED</code>-Bestaetigungs-Popup gezeigt wird.</li>
     </ul>
     <h3>HARDWARE-Untermenue</h3>
@@ -473,7 +473,48 @@ details.doc-fold>:not(summary){margin-top:8px}
       <li><code>EXT POT</code>: <code>POT 1</code> und <code>POT 2</code> als Live-Override fuer <code>AUS</code>, <code>BREMS</code> oder <code>SENSI</code> zuweisen.</li>
       <li><code>TRIGGER</code>: zeigt Sensorfamilie und aktiven Typ. In <code>TLE493D</code>-Builds laesst sich <code>TYPE</code> auch zwischen <code>AUTO</code>, <code>W2B6</code>, <code>W2B6_A0</code> und <code>P3B6</code> umschalten.</li>
       <li><code>PWM_F MAX</code>: globales Maximum fuer <code>PWM_F</code>. Waehle 5, 10, 20 oder 25 kHz. <code>PWM_F</code> laesst sich dann in 0.1-kHz-Schritten bis zu dieser Grenze einstellen. Wenn du ihn senkst, werden alle Fahrzeugprofile auf diese Obergrenze begrenzt. Nachteil hoher PWM (ueber ca. 20 kHz): Der Motortreiber schaltet oefter, dadurch steigen die Schaltverluste und der Treiber wird waermer. Die Schaltflanken nehmen ausserdem einen groesseren Teil jeder Periode ein, sodass das Ansprechen bei sehr wenig und sehr viel Gas weniger linear wird. Nimm die niedrigste Frequenz, die sich gut anfuehlt, und pruefe die Treibertemperatur ueber 20 kHz.</li>
+      <li><code>DIAGNOSE</code>: Fehlerprotokoll, Statusseiten und Selbsttest. Siehe Fehlersuche unten.</li>
+    </ul>
+    <h3>Fehlersuche</h3>
+    <p><code>SETTINGS -> HARDWARE -> DIAGNOSE</code> hilft herauszufinden, warum der Controller neu gestartet oder stehen geblieben ist. Die Zaehler bleiben nach dem Ausschalten erhalten.</p>
+    <table>
+      <thead>
+        <tr><th>Seite</th><th>Zeile</th><th>Bedeutung</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><code>NEUSTARTS</code></td><td><code>STARTS</code></td><td>Alle Starts seit dem letzten Zuruecksetzen.</td></tr>
+        <tr><td><code>NEUSTARTS</code></td><td><code>STROM AN</code></td><td>Normale Starts mit dem Schalter. Steigt der Wert ohne Einschalten, verliert der Controller die Stromversorgung.</td></tr>
+        <tr><td><code>NEUSTARTS</code></td><td><code>UNTERSPANN.</code></td><td>Die Spannung fiel zu tief und der Controller startete neu. Netzteil, Akku, Kabel und Bahnkontakt pruefen.</td></tr>
+        <tr><td><code>NEUSTARTS</code></td><td><code>ABGESTUERZT</code></td><td>Ein Fehler in der Firmware loeste einen Neustart aus.</td></tr>
+        <tr><td><code>NEUSTARTS</code></td><td><code>EINGEFROREN</code></td><td>Die Firmware fror ein, und der Controller startete von selbst neu.</td></tr>
+        <tr><td><code>ABSTURZ</code></td><td><code>MENUE FROR</code></td><td>Das Menue stand 10 Sekunden still, ohne Neustart. Das Auto kann weiter funktionieren.</td></tr>
+        <tr><td><code>ABSTURZ</code></td><td><code>MOTOR FROR</code></td><td>Die Motorsteuerung stand 10 Sekunden still, ohne Neustart. Der Trigger funktioniert dann nicht.</td></tr>
+        <tr><td><code>ABSTURZ</code></td><td><code>LETZTER ABST.</code></td><td>Der abgestuerzte Teil (Menue, Motor, WiFi) und eine Adresse fuer die Entwickler.</td></tr>
+        <tr><td><code>DISPLAY</code></td><td><code>VERLOREN</code></td><td>Wie oft das Display nicht mehr geantwortet hat. Das Bild kann normal aussehen, aendert sich aber nicht mehr.</td></tr>
+        <tr><td><code>DISPLAY</code></td><td><code>BEHOBEN</code></td><td>Wie oft der Controller das Display selbst wieder in Gang gebracht hat.</td></tr>
+        <tr><td><code>SENSOR</code></td><td><code>LESEFEHLER</code></td><td>Wie oft der Triggersensor nicht mehr geantwortet hat oder beim Start nicht gefunden wurde.</td></tr>
+        <tr><td><code>SENSOR</code></td><td><code>HAENGT FEST</code></td><td>Wie oft der Sensor geantwortet, aber immer denselben Wert gesendet hat.</td></tr>
+        <tr><td><code>SENSOR</code></td><td><code>BEHOBEN</code></td><td>Wie oft der Controller den Sensor selbst wieder in Gang gebracht hat.</td></tr>
+        <tr><td><code>SYSTEM</code></td><td><code>LAUFZ.</code></td><td>Zeit seit dem Einschalten.</td></tr>
+        <tr><td><code>SYSTEM</code></td><td><code>V MINIMUM</code></td><td>Niedrigste Eingangsspannung seit dem Start. Zeigt 0 V, wenn die Bahn stromlos war.</td></tr>
+        <tr><td><code>SYSTEM</code></td><td><code>MOTORPAUSE</code></td><td>Laengste Wartezeit zwischen zwei Motor-Updates seit dem Start. Normal sind etwa 0,5 ms. Beim Speichern entsteht eine kurze Spitze.</td></tr>
+        <tr><td><code>SYSTEM</code></td><td><code>SPEICHER</code></td><td>Geringster freier Speicher seit dem Start.</td></tr>
+      </tbody>
+    </table>
+    <ul>
       <li><code>TEST</code>: startet den 9-Schritt-Selbsttest fuer OLED, Taster, Trigger und Ausgaenge.</li>
+      <li><code>RESET</code> setzt die Zaehler nach doppelter Bestaetigung auf null und loescht den gespeicherten Absturz. Trigger vorher loslassen, sonst bleibt der Absturz gespeichert.</li>
+      <li>Solange der Sensor gestoert ist, gilt der Trigger als losgelassen, und das Auto bremst wie beim Loslassen. Der Controller versucht selbst, Sensor und Display wiederherzustellen.</li>
+    </ul>
+    <h3>Wenn der Controller einfriert</h3>
+    <ol>
+      <li>Zuerst das Protokoll zuruecksetzen und zaehlen, wie oft du den Controller einschaltest.</li>
+      <li>Wenn er einfriert, mindestens 15 Sekunden eingeschaltet lassen, damit der Fehler gespeichert wird. Dann aus- und einschalten.</li>
+      <li>Die Seiten oben oeffnen oder das Fehlerprotokoll unter <code>Troubleshooting</code> im Control Panel (WiFi) herunterladen.</li>
+      <li>Ist nur <code>STROM AN</code> gestiegen, blieb der ganze Controller stehen oder verlor die Stromversorgung. Die Firmware kann das nicht unterscheiden. Netzteil, Akku und Loetstellen pruefen.</li>
+    </ol>
+    <ul>
+      <li>Das Control Panel (WiFi) hat einen Bereich <code>Troubleshooting</code>, der das Fehlerprotokoll als Datei herunterlaedt, mit mehr Details als das Display. Wenn das Menue nicht bedienbar ist, beim Einschalten die Bremstaste 5 Sekunden halten, um WiFi zu starten. Der Crash Dump ist fuer Entwickler und kann dein WiFi-Passwort enthalten.</li>
     </ul>
     <h3>Geschaetzter Stromverbrauch (Controller-Elektronik)</h3>
     <table>
@@ -521,7 +562,7 @@ details.doc-fold>:not(summary){margin-top:8px}
     <h2>8. Logging, WiFi/USB Backup, Restore und OTA</h2>
     <h3>Logging</h3>
     <ol>
-      <li><code>SETTINGS -> LOGGING</code> oeffnen.</li>
+      <li><code>SETTINGS -> TELEMETRIE</code> oeffnen.</li>
       <li><code>START NOW</code>/<code>STOP NOW</code>: startet oder stoppt lokale Telemetrie-Aufzeichnung sofort.</li>
       <li><code>AUTO OFF</code>: Timeout fuer Logging setzen (1-120 min, Standard 30 min).</li>
       <li>Logging selbst braucht kein WiFi. Du kannst WiFi aus lassen und spaeter USB/WebSerial nutzen, oder WiFi separat fuer Live-Webansicht starten.</li>
@@ -652,7 +693,15 @@ details.doc-fold>:not(summary){margin-top:8px}
 |  |  |  |- TYPE (AUTO/W2B6/W2B6_A0/P3B6) [nur TLE493D]
 |  |  |  `- BACK
 |  |  |- PWM_F MAX (5/10/20/25 kHz)
-|  |  |- TEST (Self-Test, 9 steps)
+|  |  |- DIAGNOSE
+|  |  |  |- NEUSTARTS
+|  |  |  |- ABSTURZ
+|  |  |  |- DISPLAY
+|  |  |  |- SENSOR
+|  |  |  |- SYSTEM
+|  |  |  |- TEST (Self-Test, 9 steps)
+|  |  |  |- RESET
+|  |  |  `- BACK
 |  |  `- BACK
 |  |- STATS (AUS/EIN, Standard AUS)
 |  |- WIFI
@@ -662,7 +711,7 @@ details.doc-fold>:not(summary){margin-top:8px}
 |  |  |- QR CODE [nur AP]
 |  |  |- AUTO OFF (1-120 min, default 10)
 |  |  `- BACK
-|  |- LOGGING
+|  |- TELEMETRIE
 |  |  |- START/STOP NOW
 |  |  |- AUTO OFF (1-120 min, default 30)
 |  |  `- BACK

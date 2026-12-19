@@ -1861,6 +1861,8 @@ static void registerWebRoutes() {
   g_wifiServer->on("/api/telemetry/export.csv", HTTP_GET, []() { if (!requireControllerAuth()) return; handleTelemetryExportCsv(); });
   g_wifiServer->on("/api/telemetry/export.json", HTTP_GET, []() { if (!requireControllerAuth()) return; handleTelemetryExportJson(); });
   g_wifiServer->on("/backup", HTTP_GET, []() { if (!requireControllerAuth()) return; handleBackup(); });
+  g_wifiServer->on("/api/fault-log", HTTP_GET, []() { if (!requireControllerAuth()) return; handleFaultLog(); });
+  g_wifiServer->on("/api/coredump", HTTP_GET, []() { if (!requireControllerAuth()) return; handleCoreDump(); });
   g_wifiServer->on("/docs", HTTP_GET, handleDocsDefault);
   g_wifiServer->on("/docs/", HTTP_GET, handleDocsDefault);
   g_wifiServer->on("/docs/index.html", HTTP_GET, handleDocsDefault);

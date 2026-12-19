@@ -7,10 +7,12 @@
 #include "telemetry_logging.h"
 #include "app_globals.h"
 #include "throttle_processing.h"
+#include "task_monitor.h"
 
 void Task2code(void *pvParameters) {
   static unsigned long prevCallTime_uS = 0;
   static unsigned long currTrigger_raw = 0, prevTrigger_raw = 0;
+  static bool prevTriggerReady = false;
 
   HalfBridge_Enable();
 
@@ -21,16 +23,24 @@ void Task2code(void *pvParameters) {
     /* Execute every ESC_PERIOD_US microseconds */
     if (deltaTime_uS > ESC_PERIOD_US) {
       prevCallTime_uS = currCallTime_uS;
+      taskMonitorNoteControlLoop(deltaTime_uS);
 
       /* Read and filter trigger input */
       prevTrigger_raw = currTrigger_raw;
       currTrigger_raw = HAL_ReadTriggerRaw();
+      /* Checked after the read, so a fault flagged by this read already counts */
+      bool triggerReady = HAL_TriggerSensorReady();
+      /* Do not average across a sensor fault: the first good sample after it stands alone */
+      if (!triggerReady || !prevTriggerReady) prevTrigger_raw = currTrigger_raw;
+      prevTriggerReady = triggerReady;
       g_escVar.trigger_raw = (prevTrigger_raw + currTrigger_raw) / 2;  /* Simple moving average filter */
       
       /* Normalize and apply deadband */
       g_escVar.trigger_norm = normalizeAndClamp(g_escVar.trigger_raw, g_storedVar.minTrigger_raw, 
                                                 g_storedVar.maxTrigger_raw, THROTTLE_NORMALIZED, THROTTLE_REV);
       g_escVar.trigger_norm = addDeadBand(g_escVar.trigger_norm, 0, THROTTLE_NORMALIZED, THROTTLE_DEADBAND_NORM);
+      /* No throttle from a faulted sensor: treat the trigger as released */
+      if (!triggerReady) g_escVar.trigger_norm = 0;
       updateExtPotRuntimeValues();
       
       /* Lap detection requires motor-load sensing.
@@ -55,6 +65,7 @@ void Task2code(void *pvParameters) {
         uint32_t vinSum = 0;
         for (uint8_t f = 0; f < 8; f++) vinSum += vinFilter[f];
         g_escVar.Vin_mV = (uint16_t)(vinSum / 8);
+        taskMonitorNoteVin(g_escVar.Vin_mV);
 
         /* Battery monitoring is non-drive-critical and uses ADC2 on the standard profile.
            Keep the last stable reading if WiFi is active or the sample looks invalid. */

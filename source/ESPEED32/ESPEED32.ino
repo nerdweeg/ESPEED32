@@ -10,6 +10,7 @@
 #include "connectivity_portal.h"
 #include "power_ui.h"
 #include "app_init.h"
+#include "display_recovery.h"
 #include "settings_display_submenus.h"
 #include "settings_display_menu.h"
 #include "settings_power_sleep_submenus.h"
@@ -25,6 +26,7 @@
 #include "menu_car.h"
 #include "ui_render.h"
 #include "task_control_loop.h"
+#include "task_monitor.h"
 #include "throttle_processing.h"
 #include "ext_pot.h"
 #include "telemetry_logging.h"
@@ -643,6 +645,14 @@ void setLastEncoderInteraction(uint32_t interactionMs) {
   g_lastEncoderInteraction = interactionMs;
 }
 
+uint32_t encoderIdleMs() {
+  /* Task2 refreshes the timestamp from the other core while driving. Read it
+   * before millis(): the other order can see a timestamp newer than "now",
+   * and the unsigned result wraps to a huge idle time. */
+  uint32_t last = g_lastEncoderInteraction;
+  return millis() - last;
+}
+
 void setInSettingsMenu(bool active) {
   g_inSettingsMenu = active;
 }
@@ -876,6 +886,8 @@ void setup() {
     &WiFiTask,    /* Task handle */
     0);           /* Core 0 — same core as Task1, safe without mutex */
   bootDebugLog("setup: WiFiTask created");
+
+  taskMonitorBegin();
 }
 
 void applyAdcVoltageRangeMilliVolts(uint16_t range_mV) {
@@ -903,6 +915,7 @@ void Task1code(void *pvParameters) {
     /* Read motor current (voltage is read exclusively in Task2 to avoid ADC contention) */
     g_escVar.motorCurrent_mA = HAL_ReadMotorCurrent();
     serviceTimedWiFiPortal();
+    if (g_currState != INIT) serviceDisplayHealth();
 
     /* Warn the user once (rising edge only) if the trigger sensor has been
      * unresponsive for a sustained period. Purely informational. */
@@ -1372,7 +1385,7 @@ void Task1code(void *pvParameters) {
         if (encoderShortClick)
         {
           /* If screensaver is active (timeout exceeded), just wake up - don't process menu action */
-          if (g_storedVar.screensaverTimeout > 0 && millis() - g_lastEncoderInteraction > (g_storedVar.screensaverTimeout * 1000UL)) {
+          if (g_storedVar.screensaverTimeout > 0 && encoderIdleMs() > (g_storedVar.screensaverTimeout * 1000UL)) {
             g_lastEncoderInteraction = millis();  /* Wake from screensaver */
           } else {
             menuState = rotary_onButtonClick(menuState);  /* This function is called if the encoder is pressed
@@ -1509,9 +1522,8 @@ void showScreenNoEEPROM()
 
 /**
  * Show a one-time informational warning when the trigger sensor has stopped
- * responding for a sustained period. Purely informational: does not stop
- * the motor or override the trigger, since Task2 keeps driving the car from
- * whatever the sensor last reported (or the last known-good angle).
+ * responding for a sustained period. Purely informational: Task2 treats the
+ * trigger as released until the recovery task has brought the sensor back.
  */
 void showTriggerSensorFaultWarning()
 {
@@ -1520,7 +1532,7 @@ void showTriggerSensorFaultWarning()
   obdWriteString(&g_obd, 0, (OLED_WIDTH / 2) - 57, 3 * HEIGHT8x8, (char *)"Trigger sensor not", FONT_6x8, OBD_BLACK, 1);
   obdWriteString(&g_obd, 0, (OLED_WIDTH / 2) - 54, 4 * HEIGHT8x8, (char *)"responding. Check", FONT_6x8, OBD_BLACK, 1);
   obdWriteString(&g_obd, 0, (OLED_WIDTH / 2) - 57, 5 * HEIGHT8x8, (char *)"sensor connection.", FONT_6x8, OBD_BLACK, 1);
-  obdWriteString(&g_obd, 0, (OLED_WIDTH / 2) - 63, 7 * HEIGHT8x8, (char *)"Car drives normally.", FONT_6x8, OBD_BLACK, 1);
+  obdWriteString(&g_obd, 0, (OLED_WIDTH / 2) - 60, 7 * HEIGHT8x8, (char *)"No throttle for now.", FONT_6x8, OBD_BLACK, 1);
   delay(3000);
   obdFill(&g_obd, OBD_WHITE, 1);
 }

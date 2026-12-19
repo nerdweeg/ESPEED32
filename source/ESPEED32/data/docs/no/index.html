@@ -466,7 +466,7 @@ details.doc-fold>:not(summary){margin-top:8px}
       <li><code>HARDWARE</code>: encoder-retning, eksterne pot-overstyringer, trigger-sensor info/override og selvtest.</li>
       <li><code>STATS</code>: vis eller skjul STATS i hovedmenyen. Default AV.</li>
       <li><code>WIFI</code>: bakgrunns-WiFi, infoside, QR-kode og auto-av for WiFi.</li>
-      <li><code>LOGGING</code>: lokal telemetrilogging med start/stopp og egen auto-av (default 30 min).</li>
+      <li><code>TELEMETRI</code>: lokal telemetrilogging med start/stopp og egen auto-av (default 30 min).</li>
       <li><code>LAS</code>: konfigurer innstillingslaas — aktiver LAS i hovedmenyen (standard AV), angi varighet for bremseknapp-snarvei (AV eller 1–10 s, standard 5 s), og velg om <code>LOCKED</code>/<code>UNLOCKED</code>-popupen skal vises.</li>
     </ul>
     <h3>HARDWARE-undermeny</h3>
@@ -475,7 +475,48 @@ details.doc-fold>:not(summary){margin-top:8px}
       <li><code>EKST POT</code>: tildel <code>POT 1</code> og <code>POT 2</code> til <code>AV</code>, <code>BREMS</code> eller <code>SENSI</code> som live-overstyringer.</li>
       <li><code>TRIGGER</code>: viser trigger-sensorfamilie og aktiv type. På <code>TLE493D</code>-builds kan du også overstyre <code>TYPE</code> mellom <code>AUTO</code>, <code>W2B6</code>, <code>W2B6_A0</code> og <code>P3B6</code>.</li>
       <li><code>PWM_F MAX</code>: global maks for <code>PWM_F</code>. Velg 5, 10, 20 eller 25 kHz. <code>PWM_F</code> kan da settes i steg på 0.1 kHz opp til denne grensen. Senker du den, begrenses alle bilprofiler ned til denne grensen. Ulempen med høy PWM (over ca. 20 kHz): motordriveren slår av og på oftere, så tapene øker og driveren blir varmere. Av/på-flankene tar også en større del av hver periode, så responsen helt nederst og helt øverst på gassen blir mindre lineær. Bruk laveste frekvens som føles bra, og sjekk temperaturen på driveren hvis du går over 20 kHz.</li>
+      <li><code>FEILSOK</code>: feillogg, statussider og selvtest. Se Feilsøking under.</li>
+    </ul>
+    <h3>Feilsøking</h3>
+    <p><code>SETTINGS -> HARDWARE -> FEILSOK</code> hjelper deg å finne ut hvorfor kontrolleren startet på nytt eller stoppet. Tellerne beholdes når strømmen er av.</p>
+    <table>
+      <thead>
+        <tr><th>Side</th><th>Rad</th><th>Hva det betyr</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><code>OMSTARTER</code></td><td><code>OPPSTARTER</code></td><td>Alle oppstarter siden loggen sist ble nullstilt.</td></tr>
+        <tr><td><code>OMSTARTER</code></td><td><code>SKRUDD PA</code></td><td>Vanlige oppstarter med strømbryteren. Øker tallet uten at du har skrudd på, mister kontrolleren strømmen.</td></tr>
+        <tr><td><code>OMSTARTER</code></td><td><code>LAV SPENNING</code></td><td>Spenningen ble for lav, og kontrolleren startet på nytt. Sjekk strømforsyning, batteri, kabel og kontakt med banen.</td></tr>
+        <tr><td><code>OMSTARTER</code></td><td><code>KRASJET</code></td><td>En feil i firmwaren gjorde at kontrolleren startet på nytt.</td></tr>
+        <tr><td><code>OMSTARTER</code></td><td><code>FROS</code></td><td>Firmwaren frøs, og kontrolleren oppdaget det og startet på nytt selv.</td></tr>
+        <tr><td><code>KRASJ/FRYS</code></td><td><code>MENY FROS</code></td><td>Menyen sto stille i 10 sekunder uten omstart. Bilen kan fortsatt virke.</td></tr>
+        <tr><td><code>KRASJ/FRYS</code></td><td><code>MOTOR FROS</code></td><td>Motorstyringen sto stille i 10 sekunder uten omstart. Da virker ikke triggeren.</td></tr>
+        <tr><td><code>KRASJ/FRYS</code></td><td><code>SISTE KRASJ</code></td><td>Delen som krasjet (meny, motor, WiFi), og en adresse til utviklerne.</td></tr>
+        <tr><td><code>DISPLAY</code></td><td><code>MISTET</code></td><td>Ganger displayet sluttet å svare. Bildet kan se normalt ut, men endrer seg ikke lenger.</td></tr>
+        <tr><td><code>DISPLAY</code></td><td><code>FIKSET</code></td><td>Ganger kontrolleren fikk displayet i gang igjen selv.</td></tr>
+        <tr><td><code>SENSOR</code></td><td><code>LESEFEIL</code></td><td>Ganger triggersensoren sluttet å svare, eller ikke ble funnet ved oppstart.</td></tr>
+        <tr><td><code>SENSOR</code></td><td><code>STO FAST</code></td><td>Ganger sensoren svarte, men sendte samme måling hele tiden.</td></tr>
+        <tr><td><code>SENSOR</code></td><td><code>FIKSET</code></td><td>Ganger kontrolleren fikk sensoren i gang igjen selv.</td></tr>
+        <tr><td><code>SYSTEM</code></td><td><code>TID PA</code></td><td>Tid siden kontrolleren ble skrudd på.</td></tr>
+        <tr><td><code>SYSTEM</code></td><td><code>LAVEST V</code></td><td>Laveste inngangsspenning siden oppstart. Viser 0 V hvis banen har vært uten strøm.</td></tr>
+        <tr><td><code>SYSTEM</code></td><td><code>MOTORPAUSE</code></td><td>Lengste ventetid mellom to motoroppdateringer siden oppstart. Normalt er rundt 0,5 ms. Lagring av innstillinger gir en kort topp.</td></tr>
+        <tr><td><code>SYSTEM</code></td><td><code>MIN MINNE</code></td><td>Minste ledige minne siden oppstart.</td></tr>
+      </tbody>
+    </table>
+    <ul>
       <li><code>TEST</code>: kjører 9-trinns selvtest for OLED, knapper, trigger og utganger.</li>
+      <li><code>NULLSTILL</code> setter tellerne til null og sletter lagret krasj etter dobbel bekreftelse. Slipp triggeren først, ellers beholdes krasjet.</li>
+      <li>Mens sensoren har feil, regnes triggeren som sluppet, så bilen bremser som om du slapp. Kontrolleren prøver selv å få sensoren og displayet tilbake.</li>
+    </ul>
+    <h3>Hvis kontrolleren fryser</h3>
+    <ol>
+      <li>Nullstill loggen først, og tell hvor mange ganger du skrur på kontrolleren.</li>
+      <li>Når den fryser, la den stå på i minst 15 sekunder så feilen blir lagret. Skru den så av og på.</li>
+      <li>Åpne sidene over, eller last ned feilloggen fra <code>Troubleshooting</code> i kontrollpanelet (WiFi).</li>
+      <li>Hvis bare <code>SKRUDD PA</code> har økt, stoppet hele kontrolleren eller mistet strømmen. Firmwaren ser ikke forskjell. Sjekk strømforsyning, batteri og lodding.</li>
+    </ol>
+    <ul>
+      <li>Kontrollpanelet (WiFi) har en <code>Troubleshooting</code>-del som laster ned feilloggen som fil, med flere detaljer enn displayet. Hvis menyen ikke kan brukes, hold bremseknappen i 5 sekunder når du slår på, så starter WiFi. Krasjdumpen er for utviklere og kan inneholde WiFi-passordet ditt.</li>
     </ul>
     <h3>Anslått strømforbruk (kontroller-elektronikk)</h3>
     <table>
@@ -525,7 +566,7 @@ details.doc-fold>:not(summary){margin-top:8px}
     <h2>8. Logging, WiFi/USB backup, restore og OTA</h2>
     <h3>Logging</h3>
     <ol>
-      <li>Gå til <code>SETTINGS -> LOGGING</code>.</li>
+      <li>Gå til <code>SETTINGS -> TELEMETRI</code>.</li>
       <li><code>START NA</code>/<code>STOPP NA</code>: starter eller stopper lokal telemetrilogging med en gang.</li>
       <li><code>AUTO AV</code>: velg logging-timeout (1-120 min, default 30 min).</li>
       <li>Selve loggingen krever ikke WiFi. Du kan la WiFi være av og bruke USB/WebSerial senere, eller starte WiFi separat for live web-visning.</li>
@@ -656,7 +697,15 @@ details.doc-fold>:not(summary){margin-top:8px}
 |  |  |  |- TYPE (AUTO/W2B6/W2B6_A0/P3B6) [kun TLE493D]
 |  |  |  `- TILBAKE
 |  |  |- PWM_F MAX (5/10/20/25 kHz)
-|  |  |- TEST (Self-Test, 9 steg)
+|  |  |- FEILSOK
+|  |  |  |- OMSTARTER
+|  |  |  |- KRASJ/FRYS
+|  |  |  |- DISPLAY
+|  |  |  |- SENSOR
+|  |  |  |- SYSTEM
+|  |  |  |- TEST (Self-Test, 9 steg)
+|  |  |  |- NULLSTILL
+|  |  |  `- TILBAKE
 |  |  `- TILBAKE
 |  |- STATS (AV/PÅ, default AV)
 |  |- WIFI
@@ -666,7 +715,7 @@ details.doc-fold>:not(summary){margin-top:8px}
 |  |  |- VIS QR [kun AP]
 |  |  |- AUTO AV (1-120 min, default 10)
 |  |  `- BACK
-|  |- LOGGING
+|  |- TELEMETRI
 |  |  |- START/STOP NA
 |  |  |- AUTO AV (1-120 min, default 30)
 |  |  `- BACK
